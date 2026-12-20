@@ -1,0 +1,22 @@
+{
+  "format": "qc-clock-schedule",
+  "version": 1,
+  "name": "Lindblad：恆暗 7 天",
+  "drive": {
+    "g_light_per_h": 0.1,
+    "a_late_light_per_h": 0.5,
+    "a_meal_per_h": 0.5
+  },
+  "days": [
+    {
+      "light": "dark",
+      "shift_h": 0,
+      "repeat": 7,
+      "events": []
+    }
+  ],
+  "dissipation": {
+    "scn_restore_per_h": 0.05,
+    "liver_relax_per_h": 0.05
+  }
+}

@@ -6,7 +6,7 @@ Qiskit matrices use |q_liver q_scn>, so SCN Y is IY, not YI.
 import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import SparsePauliOp
-from .config import InitialState, Model
+from ..config import InitialState, Model
 
 
 def hamiltonian(model: Model) -> SparsePauliOp:

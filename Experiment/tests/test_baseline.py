@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from scipy.linalg import expm
 from qc_clock import Config, InitialState, Model, Simulation, load_config, simulate
-from qc_clock.simulator import time_grid
+from qc_clock.sim.simulator import time_grid
 
 
 def exact_rho(config, time):

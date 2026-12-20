@@ -13,12 +13,31 @@ def main():
     args = parser.parse_args()
     with np.load(args.input / 'states.npz') as data:
         t, b, rho = data['times_h'], data['bloch'], data['density_matrices']
+        mids = data['step_mid_h'] if 'step_mid_h' in data else None
+        drives = data['drives'] if 'drives' in data else None
     out = args.input / 'figures'
     out.mkdir(exist_ok=True)
     plt.rcParams.update({'font.size': 10, 'axes.spines.top': False,
                          'axes.spines.right': False, 'figure.dpi': 130})
     colors = ['#2563eb', '#e07820']
     labels = ['SCN (qubit 0)', 'Liver (qubit 1)']
+    if drives is not None:
+        fig, axes = plt.subplots(2, 1, figsize=(12, 6), sharex=True, constrained_layout=True)
+        for ax in axes:
+            for day in range(int(np.ceil(t[-1] / 24))):
+                for a, z in ((day*24, day*24+7), (day*24+19, day*24+24)):
+                    ax.axvspan(a, min(z, t[-1]), color='#94a3b8', alpha=.12, lw=0)
+        for q in range(2):
+            axes[0].plot(mids, drives[:, q], color=colors[q], label=f'b drive on {labels[q]}')
+            axes[1].plot(t, b[:, q, 2], color=colors[q], label=labels[q])
+        axes[0].set(ylabel='Drive b(t) (1/h)')
+        axes[1].set(xlabel='Time (h)', ylabel='<Z>', ylim=(-1.05, 1.05))
+        for ax in axes:
+            ax.grid(alpha=.2)
+            ax.legend(loc='upper right', fontsize=8)
+        fig.suptitle('Schedule drives and rhythm signals | grey = 19:00-07:00 | illustrative parameters')
+        fig.savefig(out / 'schedule.png')
+        plt.close(fig)
     fig, axes = plt.subplots(2, 2, figsize=(12, 7), constrained_layout=True)
     for k, ax in enumerate(axes.flat[:3]):
         for q in range(2):
@@ -72,7 +91,7 @@ def main():
     fig.suptitle('Numerical state-validity checks (not a time-step convergence test)')
     fig.savefig(out / 'numerical_checks.png')
     plt.close(fig)
-    print('Saved 3 plots in the input directory: figures/')
+    print(f'Saved {3 + (drives is not None)} plots in the input directory: figures/')
 
 
 if __name__ == '__main__':

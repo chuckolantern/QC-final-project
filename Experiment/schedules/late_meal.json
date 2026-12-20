@@ -1,0 +1,36 @@
+{
+  "format": "qc-clock-schedule",
+  "version": 1,
+  "name": "宵夜進食",
+  "drive": {
+    "g_light_per_h": 0.1,
+    "a_late_light_per_h": 0.5,
+    "a_meal_per_h": 0.5
+  },
+  "days": [
+    {
+      "light": "day",
+      "shift_h": 0,
+      "repeat": 2,
+      "events": []
+    },
+    {
+      "light": "day",
+      "shift_h": 0,
+      "repeat": 1,
+      "events": [
+        {
+          "type": "meal",
+          "start_h": 23,
+          "duration_h": 1
+        }
+      ]
+    },
+    {
+      "light": "day",
+      "shift_h": 0,
+      "repeat": 4,
+      "events": []
+    }
+  ]
+}

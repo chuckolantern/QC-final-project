@@ -1,0 +1,280 @@
+{
+  "experiment": "E7",
+  "title": "Model C: local vs collective dephasing",
+  "question": "Does a shared (collective) dephasing environment make the SCN and liver signals lock in phase, compared with independent (local) dephasing, with and without the direct XX+ZZ coupling?",
+  "created_utc": "2026-12-07T04:12:23+00:00",
+  "command": "/Users/caojunxiang/Desktop/VSCodeProjects/Physics/QCI/QC-final-project/Experiment/src/qc_clock/experiments/__main__.py all --root outputs/experiments_mac",
+  "reproduce": "python -m qc_clock.experiments E7 --root <new-folder>",
+  "python": "3.11.7 (main, Jul 25 2024, 13:13:17) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "versions": {
+    "qc-clock-model": "0.1.0",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "source_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analysis.py": "37e8e85d164a5c9cfbf445c41f4e0ce065de8023db34616bf269fa6951fbff86",
+    "cli.py": "43a0a1608e62189a17dd46b77aa6c9f9ed331b77bd0e3ba7954e7d26434e79a2",
+    "config.py": "d0be50ba4becc7db13363d7365a36202baf82a18c5ca88f02719e07e1bf43f23",
+    "dissipation.py": "238e9bf701a22d81841a285fdb09108d1d794727f3ea1cb544b9159648515016",
+    "__main__.py": "4c1962542c1821b179dbdf45f535f4dcfd014ba6e7261fd0eeaf859235d06a3b",
+    "common.py": "6718e38cbb64d12243c307159f59c181918d2213a76ccf2631e368c3b2e246de",
+    "e1_coupling.py": "3475c3d008b0d13cd13e0d6d1488fa0312a097a5bc06d5c04ffbc45744fc01f7",
+    "e2_scan.py": "0826d79c42f726b6f28ce4caa66052ae02013a0317847ed4491222255301c4ea",
+    "e5_entanglement.py": "9b8f960c2105149bebfc518fa59d6676ee020d13eaad7d49b1f14c7465236367",
+    "e6_meanfield.py": "abee4fe9a5fb2001407116458c715b0b2411cc3b529f08fc52d0963c8abce4f7",
+    "e7_dissipation.py": "fc463ec22999e3274c349cdcd3ec2e7f23e84e2172b35ac69edced8717749f03",
+    "model.py": "fb762539247946e2d50c52111b637d9385443cf74498b1a05a7f9c593063a02b",
+    "plot.py": "1560c20501d91e51282ef2c17fdce62d969a3b1573b156aba9632b69ce4794cb",
+    "plot_svg.py": "20e15c98a46bcf84ae6dbfdb0045bb5aa9e17833599832cf436afa018ba4f0d8",
+    "runio.py": "b251ae12440e24c355302f7f922627a1e1de7d5283623c464fbb13e3eca4a2f5",
+    "simulator.py": "f1720151e17de1dd019e6c2902987104dd25008668a1f4a593216295bfb25895"
+  },
+  "inputs": [],
+  "analysis_parameters": {
+    "duration_h": 720.0,
+    "long_duration_h": 2160.0,
+    "output_step_h": 1.0,
+    "max_step_h": 0.25,
+    "gamma_per_h": 0.01,
+    "J_per_h": 0.01,
+    "pearson_window_h": 24.5,
+    "spectrum": "FFT of mean-removed <Z>, 8x zero padding, from 240 h (720 h runs) or last 720 h (long run)",
+    "decay_fit": "log-linear fit of SCN Bloch length for t >= 480 h, long run",
+    "predicted_mode_periods_h": [
+      22.997695148374227,
+      27.015163785489012
+    ],
+    "measured_long_decay_rate_per_h": 0.0002005560572031873,
+    "pilot_note": "gamma=0.05/h tested first; local Bloch length < 0.003 by 240 h"
+  },
+  "runs": [
+    {
+      "name": "unitary_J0",
+      "note": "J=0, no dissipation",
+      "config_file": "configs/unitary_J0.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.0,
+          "j_z_per_h": 0.0
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 720.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "51d5a0a2621612c43c3218d664392c5db221b542e649dcf03f8bfcc70abc6206",
+      "integration_steps": 2880
+    },
+    {
+      "name": "local_J0",
+      "note": "J=0, local dephasing",
+      "config_file": "configs/local_J0.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.0,
+          "j_z_per_h": 0.0
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 720.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "2995286784d2b78f8641e3d3bccca298dc32eef60c93cff3323cba21cdbcd2b0",
+      "integration_steps": 2880
+    },
+    {
+      "name": "collective_J0",
+      "note": "J=0, collective dephasing",
+      "config_file": "configs/collective_J0.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.0,
+          "j_z_per_h": 0.0
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 720.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.01
+        }
+      },
+      "states_sha256": "e4b2803e2e80b9530301c19bc67f2647bca4cff1769ff7a6f8b89de9748ecacf",
+      "integration_steps": 2880
+    },
+    {
+      "name": "unitary_J",
+      "note": "J=0.01, no dissipation",
+      "config_file": "configs/unitary_J.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 720.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "a89e2656a1b69dfcaab5ecc4fe4bc92ee235e6fd2f1fac91c27e9375a4ea5453",
+      "integration_steps": 2880
+    },
+    {
+      "name": "local_J",
+      "note": "J=0.01, local dephasing",
+      "config_file": "configs/local_J.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 720.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "fe74943a3b6e5d6ad1b080956e764497ea5b9b09f50dc26d0bcbf74762f9779e",
+      "integration_steps": 2880
+    },
+    {
+      "name": "collective_J",
+      "note": "J=0.01, collective dephasing",
+      "config_file": "configs/collective_J.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 720.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.01
+        }
+      },
+      "states_sha256": "96e620fe5539f4389c6997cc8a7730606de3676a2a415cbaac30cfb34d104ff6",
+      "integration_steps": 2880
+    },
+    {
+      "name": "collective_J_long",
+      "note": "J=0.01, collective dephasing, 90 days",
+      "config_file": "configs/collective_J_long.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 2160.0,
+          "output_step_h": 1.0,
+          "max_step_h": 0.25,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.01
+        }
+      },
+      "states_sha256": "c8daa957d4542630e803beb2bf950ee40cbb5430ff6fe2d17d22e7ad5cfb8895",
+      "integration_steps": 8640
+    }
+  ]
+}

@@ -1,0 +1,1245 @@
+{
+  "experiment": "E4",
+  "title": "Trotter error: Lie-Trotter vs Strang",
+  "question": "How does the integration error at 48 h scale with the step size for first-order Lie-Trotter and second-order Strang splitting, how does it depend on the coupling (the commutator [A, B]), and how close is it to the Childs et al. commutator bound?",
+  "created_utc": "2026-12-22T11:44:26+00:00",
+  "command": "/Users/caojunxiang/Desktop/VSCodeProjects/Physics/QCI/QC-final-project/Experiment/src/qc_clock/experiments/__main__.py E3 E4 --root outputs/experiments_mac",
+  "reproduce": "python -m qc_clock.experiments E4 --root <new-folder>",
+  "python": "3.11.7 (main, Jul 25 2024, 13:13:17) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "versions": {
+    "qc-clock-model": "0.1.0",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "source_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analysis.py": "35c3b785e62c923a639d094727406be5d16637cd7f12521126f6b4e7eecd05fe",
+    "cli.py": "43a0a1608e62189a17dd46b77aa6c9f9ed331b77bd0e3ba7954e7d26434e79a2",
+    "config.py": "ad948d2cef616f4f3beec0755407b575ed3cf47bce9eb5cf0a450ba5393a5e29",
+    "dissipation.py": "238e9bf701a22d81841a285fdb09108d1d794727f3ea1cb544b9159648515016",
+    "__main__.py": "46beb7400768af3d4fe83b9b23aeb19fe67a17a12422dfb0227c77cc631be7fb",
+    "common.py": "34fd80790498a77e3191e1cc5aa26c051661740cab9362683153c3588c0b003d",
+    "e1_coupling.py": "3475c3d008b0d13cd13e0d6d1488fa0312a097a5bc06d5c04ffbc45744fc01f7",
+    "e2_scan.py": "0826d79c42f726b6f28ce4caa66052ae02013a0317847ed4491222255301c4ea",
+    "e3_phase_offset.py": "41ec753afb9b7688cc72992b6c244125ed0dc13184aa389dec0a303661960de1",
+    "e4_trotter.py": "219c29a1d6c37443be5638ac90d5f7749d3889ea39e692f8be59f19f0af05dc6",
+    "e5_entanglement.py": "9b8f960c2105149bebfc518fa59d6676ee020d13eaad7d49b1f14c7465236367",
+    "e6_meanfield.py": "abee4fe9a5fb2001407116458c715b0b2411cc3b529f08fc52d0963c8abce4f7",
+    "e7_dissipation.py": "fc463ec22999e3274c349cdcd3ec2e7f23e84e2172b35ac69edced8717749f03",
+    "readme.py": "41445ea57c3c485729530f3e7561eb88ffd7ec08b9aec19320a70fcedb3327e2",
+    "model.py": "00558b3a038da275a7b95780474229a582b652f81ca5b11f3d3588e20597ec77",
+    "plot.py": "1560c20501d91e51282ef2c17fdce62d969a3b1573b156aba9632b69ce4794cb",
+    "plot_svg.py": "20e15c98a46bcf84ae6dbfdb0045bb5aa9e17833599832cf436afa018ba4f0d8",
+    "runio.py": "301e267063d5347aefd5675df6e6aaa8259f97ff74aa96bed1c88d3b7386ac26",
+    "simulator.py": "642ae1318937c7e69c4c47065d53a5d0d57531365c3b53eb8197eea82e78fcd8"
+  },
+  "inputs": [],
+  "analysis_parameters": {
+    "duration_h": 48.0,
+    "steps_h": [
+      0.8,
+      0.4,
+      0.2,
+      0.1,
+      0.05,
+      0.025
+    ],
+    "slope_fit_floor": 1e-11,
+    "reference": "scipy.linalg.expm of the column-stacked Liouvillian (H only when no dissipation)",
+    "bound_reference": "Childs et al., PRX 11, 011020 (2021), first- and second-order commutator bounds",
+    "lie_trotter_order": "e^{-iB dt} e^{-iA dt}: local rotations first, then coupling; dissipator dt after"
+  },
+  "runs": [
+    {
+      "name": "unitary_J0p01_order1_dt0p8",
+      "note": "H0, J = 0.01 (original defaults); order 1; dt 0.8 h",
+      "config_file": "configs/unitary_J0p01_order1_dt0p8.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.8,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "0cb9c5a5f2e56cd8e82dd51eca6df8a8918adff26f95a764352c4a9796d31e4e",
+      "integration_steps": 60
+    },
+    {
+      "name": "unitary_J0p01_order1_dt0p4",
+      "note": "H0, J = 0.01 (original defaults); order 1; dt 0.4 h",
+      "config_file": "configs/unitary_J0p01_order1_dt0p4.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.4,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "eec8c6539714533ab0e0cf849d96415e0a285f6aa854ac6a671a02f4817bda6e",
+      "integration_steps": 120
+    },
+    {
+      "name": "unitary_J0p01_order1_dt0p2",
+      "note": "H0, J = 0.01 (original defaults); order 1; dt 0.2 h",
+      "config_file": "configs/unitary_J0p01_order1_dt0p2.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.2,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "4bd08fab7d9a1be4e8e017d7084a3719065b421d8e42f8859ccb856a337e3cef",
+      "integration_steps": 240
+    },
+    {
+      "name": "unitary_J0p01_order1_dt0p1",
+      "note": "H0, J = 0.01 (original defaults); order 1; dt 0.1 h",
+      "config_file": "configs/unitary_J0p01_order1_dt0p1.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.1,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "7393be67c56939e779993a79672b799552bdae6ba4486fc06f68f20489247344",
+      "integration_steps": 480
+    },
+    {
+      "name": "unitary_J0p01_order1_dt0p05",
+      "note": "H0, J = 0.01 (original defaults); order 1; dt 0.05 h",
+      "config_file": "configs/unitary_J0p01_order1_dt0p05.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.05,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "fe56a9bb5c97273763a24635db7d045c82a6b17a6a249784d35e3644b9dd548c",
+      "integration_steps": 960
+    },
+    {
+      "name": "unitary_J0p01_order1_dt0p025",
+      "note": "H0, J = 0.01 (original defaults); order 1; dt 0.025 h",
+      "config_file": "configs/unitary_J0p01_order1_dt0p025.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.025,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "e93a287ace475792b8c4797c57c6c22db153a97127eb831c1c689d5bbe60f87e",
+      "integration_steps": 1920
+    },
+    {
+      "name": "unitary_J0p01_order2_dt0p8",
+      "note": "H0, J = 0.01 (original defaults); order 2; dt 0.8 h",
+      "config_file": "configs/unitary_J0p01_order2_dt0p8.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.8,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "96e3b39223124d5d2ca6766471e7ea52c417b52d4e0e04661e4f3182c254a0a7",
+      "integration_steps": 60
+    },
+    {
+      "name": "unitary_J0p01_order2_dt0p4",
+      "note": "H0, J = 0.01 (original defaults); order 2; dt 0.4 h",
+      "config_file": "configs/unitary_J0p01_order2_dt0p4.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.4,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "4bf7481819040a05f96dd776efd32015a91a57a1c53d71015055c4883b48d778",
+      "integration_steps": 120
+    },
+    {
+      "name": "unitary_J0p01_order2_dt0p2",
+      "note": "H0, J = 0.01 (original defaults); order 2; dt 0.2 h",
+      "config_file": "configs/unitary_J0p01_order2_dt0p2.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.2,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "dfbca8661a78c9928b9b8949454423dee3f5f28947be3b05681fdeab28c26f75",
+      "integration_steps": 240
+    },
+    {
+      "name": "unitary_J0p01_order2_dt0p1",
+      "note": "H0, J = 0.01 (original defaults); order 2; dt 0.1 h",
+      "config_file": "configs/unitary_J0p01_order2_dt0p1.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.1,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "746d56d12f6c802fb105de6b7443cdc714b84333c9c9aae4fbcc39f76322e50e",
+      "integration_steps": 480
+    },
+    {
+      "name": "unitary_J0p01_order2_dt0p05",
+      "note": "H0, J = 0.01 (original defaults); order 2; dt 0.05 h",
+      "config_file": "configs/unitary_J0p01_order2_dt0p05.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.05,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "d3f2e2eacbf91f9126e537f7a4b9509c47ef62d44ad952698692f362b75b6fd7",
+      "integration_steps": 960
+    },
+    {
+      "name": "unitary_J0p01_order2_dt0p025",
+      "note": "H0, J = 0.01 (original defaults); order 2; dt 0.025 h",
+      "config_file": "configs/unitary_J0p01_order2_dt0p025.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.025,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "c545f049a42da8b079368df30925629f2b22f2e5ea995dba281255133ab3cead",
+      "integration_steps": 1920
+    },
+    {
+      "name": "unitary_J0p05_order1_dt0p8",
+      "note": "H0, J = 0.05; order 1; dt 0.8 h",
+      "config_file": "configs/unitary_J0p05_order1_dt0p8.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.8,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "81ccfd600629adc42cd9d75aebbd8ffe991b93e17db48f64d7f30f6a339be84d",
+      "integration_steps": 60
+    },
+    {
+      "name": "unitary_J0p05_order1_dt0p4",
+      "note": "H0, J = 0.05; order 1; dt 0.4 h",
+      "config_file": "configs/unitary_J0p05_order1_dt0p4.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.4,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "a42b89ffbfbd8b3cfdeb819d89cb6bbff84de0020ffe36329be067b2d2ffc9c1",
+      "integration_steps": 120
+    },
+    {
+      "name": "unitary_J0p05_order1_dt0p2",
+      "note": "H0, J = 0.05; order 1; dt 0.2 h",
+      "config_file": "configs/unitary_J0p05_order1_dt0p2.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.2,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "0c97cb94fa6d432b712b69107679087a5019247354f6ac2eee47bdb37c9b0d17",
+      "integration_steps": 240
+    },
+    {
+      "name": "unitary_J0p05_order1_dt0p1",
+      "note": "H0, J = 0.05; order 1; dt 0.1 h",
+      "config_file": "configs/unitary_J0p05_order1_dt0p1.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.1,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "b03d0db7c8764350a3fb56f1369706c7340a1b49b3d8c69892111144176d507b",
+      "integration_steps": 480
+    },
+    {
+      "name": "unitary_J0p05_order1_dt0p05",
+      "note": "H0, J = 0.05; order 1; dt 0.05 h",
+      "config_file": "configs/unitary_J0p05_order1_dt0p05.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.05,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "faa18636440ce1b8048308be8dd4a45f66c92be4ea4220a5d275eef4d2abc0b3",
+      "integration_steps": 960
+    },
+    {
+      "name": "unitary_J0p05_order1_dt0p025",
+      "note": "H0, J = 0.05; order 1; dt 0.025 h",
+      "config_file": "configs/unitary_J0p05_order1_dt0p025.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.025,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "d1e2b5ad3cea6e864c9d76bcc31c35f81c69943b065bad0bcd17d3ae8634c88a",
+      "integration_steps": 1920
+    },
+    {
+      "name": "unitary_J0p05_order2_dt0p8",
+      "note": "H0, J = 0.05; order 2; dt 0.8 h",
+      "config_file": "configs/unitary_J0p05_order2_dt0p8.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.8,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "f3a35388ce4df9074ff9c416cd89a4a39d4cd055b7746a9fbae7978cc59488f8",
+      "integration_steps": 60
+    },
+    {
+      "name": "unitary_J0p05_order2_dt0p4",
+      "note": "H0, J = 0.05; order 2; dt 0.4 h",
+      "config_file": "configs/unitary_J0p05_order2_dt0p4.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.4,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "57a797850c82721f1e030215af61b5f4234ee4b7a44efa8333270838e93bac56",
+      "integration_steps": 120
+    },
+    {
+      "name": "unitary_J0p05_order2_dt0p2",
+      "note": "H0, J = 0.05; order 2; dt 0.2 h",
+      "config_file": "configs/unitary_J0p05_order2_dt0p2.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.2,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "3cc93270fbbae19b526f3e87e06de1f359ccfcaad5f51dad210cad4926996435",
+      "integration_steps": 240
+    },
+    {
+      "name": "unitary_J0p05_order2_dt0p1",
+      "note": "H0, J = 0.05; order 2; dt 0.1 h",
+      "config_file": "configs/unitary_J0p05_order2_dt0p1.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.1,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "3ec4ea76ffec54eae43e3cf70ee8eeda52857b36d6684983507eb5a38118400f",
+      "integration_steps": 480
+    },
+    {
+      "name": "unitary_J0p05_order2_dt0p05",
+      "note": "H0, J = 0.05; order 2; dt 0.05 h",
+      "config_file": "configs/unitary_J0p05_order2_dt0p05.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.05,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "6a3c15aa14e8c20c74b3416673fadbb4b85bf3a720f4342ab330a062e9199100",
+      "integration_steps": 960
+    },
+    {
+      "name": "unitary_J0p05_order2_dt0p025",
+      "note": "H0, J = 0.05; order 2; dt 0.025 h",
+      "config_file": "configs/unitary_J0p05_order2_dt0p025.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.05,
+          "j_z_per_h": 0.05
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.025,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "bbd86c3004c54fd2556d94b60c7f37e20cc04e6a77c4864da6e321d5cc0fa5e8",
+      "integration_steps": 1920
+    },
+    {
+      "name": "local_dephasing_J0p01_order1_dt0p8",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 1; dt 0.8 h",
+      "config_file": "configs/local_dephasing_J0p01_order1_dt0p8.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.8,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "710996e36d32ccac3f265d8a2c4c9cd79a2144af51f7e2bbe47e0fd218399fa5",
+      "integration_steps": 60
+    },
+    {
+      "name": "local_dephasing_J0p01_order1_dt0p4",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 1; dt 0.4 h",
+      "config_file": "configs/local_dephasing_J0p01_order1_dt0p4.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.4,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "d7c90b31a89cf6eb33dd9a4f0539d3273e25e374f3855f6f58befdf8b83bb56c",
+      "integration_steps": 120
+    },
+    {
+      "name": "local_dephasing_J0p01_order1_dt0p2",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 1; dt 0.2 h",
+      "config_file": "configs/local_dephasing_J0p01_order1_dt0p2.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.2,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "cc9c82f7ef2ecdba5ab5b3671ed7d817e78dc16b1c05e70288331c2cb24add47",
+      "integration_steps": 240
+    },
+    {
+      "name": "local_dephasing_J0p01_order1_dt0p1",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 1; dt 0.1 h",
+      "config_file": "configs/local_dephasing_J0p01_order1_dt0p1.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.1,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "c011dd9ff6a92415550073981f45f8998ca8bcd5032a9f467a81f2bfc0b8b511",
+      "integration_steps": 480
+    },
+    {
+      "name": "local_dephasing_J0p01_order1_dt0p05",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 1; dt 0.05 h",
+      "config_file": "configs/local_dephasing_J0p01_order1_dt0p05.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.05,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "59d7f992a331a7a8c87dd37da6622db2fd1409c8351a95fbc4060ef20a4d76cf",
+      "integration_steps": 960
+    },
+    {
+      "name": "local_dephasing_J0p01_order1_dt0p025",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 1; dt 0.025 h",
+      "config_file": "configs/local_dephasing_J0p01_order1_dt0p025.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.025,
+          "seed": 2026,
+          "trotter_order": 1
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "8c6a4ff7e38e92337febc8ef4480c3cf7ac4367a321ac7c3b83aa25be99cf0d3",
+      "integration_steps": 1920
+    },
+    {
+      "name": "local_dephasing_J0p01_order2_dt0p8",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 2; dt 0.8 h",
+      "config_file": "configs/local_dephasing_J0p01_order2_dt0p8.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.8,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "c0dfa9ca78d025a554e29e942d58d7b83a906dab1df220818981e3aaf8136a60",
+      "integration_steps": 60
+    },
+    {
+      "name": "local_dephasing_J0p01_order2_dt0p4",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 2; dt 0.4 h",
+      "config_file": "configs/local_dephasing_J0p01_order2_dt0p4.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.4,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "1e27482ccc4addb715328869776f5eb78774fc3f92e8335cdce4ea8d95caeefb",
+      "integration_steps": 120
+    },
+    {
+      "name": "local_dephasing_J0p01_order2_dt0p2",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 2; dt 0.2 h",
+      "config_file": "configs/local_dephasing_J0p01_order2_dt0p2.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.2,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "25372e5935a9ee9839490affa28be55d87a161b705f26ef3fccf1f6975bc25b8",
+      "integration_steps": 240
+    },
+    {
+      "name": "local_dephasing_J0p01_order2_dt0p1",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 2; dt 0.1 h",
+      "config_file": "configs/local_dephasing_J0p01_order2_dt0p1.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.1,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "f5bc265ea7fd6e304cc9b2e015d5798519caa76ffaccc1ddbd0b1775738330e2",
+      "integration_steps": 480
+    },
+    {
+      "name": "local_dephasing_J0p01_order2_dt0p05",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 2; dt 0.05 h",
+      "config_file": "configs/local_dephasing_J0p01_order2_dt0p05.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.05,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "4de8a7e9034ce92ccc26290f2e6a96d752bbe8b3cb6b9f0c6c5fcc022c13742d",
+      "integration_steps": 960
+    },
+    {
+      "name": "local_dephasing_J0p01_order2_dt0p025",
+      "note": "H0 + local dephasing γ = 0.01, J = 0.01; order 2; dt 0.025 h",
+      "config_file": "configs/local_dephasing_J0p01_order2_dt0p025.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 48.0,
+          "output_step_h": 48.0,
+          "max_step_h": 0.025,
+          "seed": 2026,
+          "trotter_order": 2
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.01,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "c95bcfc66dcd27b1b8a8d57c17e881cdf37330a72d0b2abf67ce4477001037a8",
+      "integration_steps": 1920
+    }
+  ]
+}

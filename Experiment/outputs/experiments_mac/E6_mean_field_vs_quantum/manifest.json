@@ -1,0 +1,113 @@
+{
+  "experiment": "E6",
+  "title": "Mean-field (product state) vs full quantum dynamics",
+  "question": "If the two clocks are forced to stay in a product state (two classical Bloch vectors in each other's mean field), how far do they drift from the full quantum result, and does the drift track entanglement?",
+  "created_utc": "2026-12-07T04:12:22+00:00",
+  "command": "/Users/caojunxiang/Desktop/VSCodeProjects/Physics/QCI/QC-final-project/Experiment/src/qc_clock/experiments/__main__.py all --root outputs/experiments_mac",
+  "reproduce": "python -m qc_clock.experiments E6 --root <new-folder>",
+  "python": "3.11.7 (main, Jul 25 2024, 13:13:17) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "versions": {
+    "qc-clock-model": "0.1.0",
+    "qiskit": "2.6.3",
+    "qiskit-aer": "0.18.4",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "source_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analysis.py": "37e8e85d164a5c9cfbf445c41f4e0ce065de8023db34616bf269fa6951fbff86",
+    "cli.py": "43a0a1608e62189a17dd46b77aa6c9f9ed331b77bd0e3ba7954e7d26434e79a2",
+    "config.py": "d0be50ba4becc7db13363d7365a36202baf82a18c5ca88f02719e07e1bf43f23",
+    "dissipation.py": "238e9bf701a22d81841a285fdb09108d1d794727f3ea1cb544b9159648515016",
+    "__main__.py": "4c1962542c1821b179dbdf45f535f4dcfd014ba6e7261fd0eeaf859235d06a3b",
+    "common.py": "6718e38cbb64d12243c307159f59c181918d2213a76ccf2631e368c3b2e246de",
+    "e1_coupling.py": "3475c3d008b0d13cd13e0d6d1488fa0312a097a5bc06d5c04ffbc45744fc01f7",
+    "e2_scan.py": "0826d79c42f726b6f28ce4caa66052ae02013a0317847ed4491222255301c4ea",
+    "e5_entanglement.py": "9b8f960c2105149bebfc518fa59d6676ee020d13eaad7d49b1f14c7465236367",
+    "e6_meanfield.py": "abee4fe9a5fb2001407116458c715b0b2411cc3b529f08fc52d0963c8abce4f7",
+    "e7_dissipation.py": "fc463ec22999e3274c349cdcd3ec2e7f23e84e2172b35ac69edced8717749f03",
+    "model.py": "fb762539247946e2d50c52111b637d9385443cf74498b1a05a7f9c593063a02b",
+    "plot.py": "1560c20501d91e51282ef2c17fdce62d969a3b1573b156aba9632b69ce4794cb",
+    "plot_svg.py": "20e15c98a46bcf84ae6dbfdb0045bb5aa9e17833599832cf436afa018ba4f0d8",
+    "runio.py": "b251ae12440e24c355302f7f922627a1e1de7d5283623c464fbb13e3eca4a2f5",
+    "simulator.py": "f1720151e17de1dd019e6c2902987104dd25008668a1f4a593216295bfb25895"
+  },
+  "inputs": [],
+  "analysis_parameters": {
+    "duration_h": 240.0,
+    "output_step_h": 0.5,
+    "max_step_h": 0.1,
+    "couplings_per_h": [
+      0.002,
+      0.01
+    ],
+    "mean_field_solver": "scipy solve_ivp DOP853 rtol=1e-11 atol=1e-12"
+  },
+  "runs": [
+    {
+      "name": "J_0p002",
+      "note": "Jx = Jz = 0.002",
+      "config_file": "configs/J_0p002.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.002,
+          "j_z_per_h": 0.002
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 240.0,
+          "output_step_h": 0.5,
+          "max_step_h": 0.1,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "0b1faf305b6905f35113b6d714ac5bdb93974742e9e9733eac583004da9d7be6",
+      "integration_steps": 2400
+    },
+    {
+      "name": "J_0p01",
+      "note": "Jx = Jz = 0.01",
+      "config_file": "configs/J_0p01.toml",
+      "config": {
+        "model": {
+          "period_scn_h": 24.5,
+          "period_liver_h": 25.2,
+          "j_x_per_h": 0.01,
+          "j_z_per_h": 0.01
+        },
+        "initial": {
+          "scn_theta": 0.0,
+          "scn_phi": 0.0,
+          "liver_theta": 0.0,
+          "liver_phi": 0.0
+        },
+        "simulation": {
+          "duration_h": 240.0,
+          "output_step_h": 0.5,
+          "max_step_h": 0.1,
+          "seed": 2026
+        },
+        "dissipation": {
+          "gamma_minus_per_h": 0.0,
+          "gamma_phi_per_h": 0.0,
+          "gamma_collective_per_h": 0.0
+        }
+      },
+      "states_sha256": "5cfec6a0a241a60e47aade628591e72856ec43f6f34ee1dc8a5c455e71a4c2db",
+      "integration_steps": 2400
+    }
+  ]
+}

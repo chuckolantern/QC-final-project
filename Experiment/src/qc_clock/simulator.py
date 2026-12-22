@@ -6,6 +6,7 @@ from qiskit import transpile
 from qiskit.quantum_info import DensityMatrix, Pauli, partial_trace
 from qiskit_aer import AerSimulator
 from .config import Config
+from .dissipation import channel
 from .model import append_step, preparation
 
 
@@ -41,8 +42,16 @@ def build_circuit(config: Config):
     for index in range(1, len(times)):
         interval = times[index] - times[index - 1]
         count = max(1, int(np.ceil(interval / config.simulation.max_step_h - 1e-12)))
+        dt = interval / count
+        order = config.simulation.trotter_order
         for _ in range(count):
-            append_step(circuit, config.model, interval / count)
+            if config.dissipation.active and order == 2:
+                # Symmetric splitting D(dt/2) U(dt) D(dt/2): second order overall.
+                circuit.append(channel(config.dissipation, dt / 2), [0, 1])
+            append_step(circuit, config.model, dt, order)
+            if config.dissipation.active:
+                # Order 1: U(dt) then D(dt), first order overall.
+                circuit.append(channel(config.dissipation, dt / 2 if order == 2 else dt), [0, 1])
         steps += count
         circuit.save_density_matrix(label=f"rho_{index}")
     return circuit, times, steps

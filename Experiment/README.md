@@ -109,14 +109,19 @@ Qiskit 的矩陣基底排列為 `|q_liver q_scn>`，與計畫書以 SCN 放左�
 | `src/qc_clock/simulator.py` | 時間網格、Aer 演化、partial trace 與合法性檢查 |
 | `src/qc_clock/cli.py` | 命令列入口、結果與版本紀錄 |
 | `tests/test_baseline.py` | 解析解、獨立參考、步長收斂及 qubit 對應測試 |
+| `src/qc_clock/dissipation.py` | Lindblad 耗散器的精確 Kraus 通道（局部 dephasing、集體 dephasing、基底轉移） |
+| `src/qc_clock/analysis.py` | concurrence、熵、互資訊、Pearson 同步指標、mean-field 近似 |
+| `src/qc_clock/runio.py` | 單次 run 的輸出與環境／程式碼雜湊紀錄 |
+| `src/qc_clock/experiments/` | E1、E5、E2、E6、E7 實驗定義，說明見 `EXPERIMENTS.md` |
+| `tests/test_extensions.py` | Lindblad 參考解、二階收斂、分析指標與設定檔往返測試 |
 | `model_setup.typ` | 模型建置說明，不依賴原計畫的本機 Typst 模板 |
 | `outputs/` | 執行產物，自動建立並排除於 Git |
 
 改參數時複製一份 TOML，再指定新的 `--config` 與 `--output`；不必改核心程式。輸出資料夾若已存在，程式會拒絕覆寫。`output_step_h` 只控制儲存頻率，`max_step_h` 控制積分最大步長；最後不足一個輸出間隔時仍儲存指定終點。每一輸出區間會等分成不超過最大步長的小步。
 
-未來新增時間相依輸入時，應另外增加輸入設定與係數函式，於演化步中取樣並在不連續時間點切步。不要把排程或實驗條件硬寫進 CLI。未來若加入 Lindblad 通道，需另外實作 CPTP channel 與通道測試；**目前 density-matrix backend 並不代表已實作 dissipation**。也尚未提供任意混態／糾纏初態介面。
+未來新增時間相依輸入時，應另外增加輸入設定與係數函式，於演化步中取樣並在不連續時間點切步。不要把排程或實驗條件硬寫進 CLI。設定檔的 `[dissipation]` 區段可加入 Lindblad 通道（見 `EXPERIMENTS.md`）；所有速率為 0 時與原本 unitary 模型完全相同。也尚未提供任意混態／糾纏初態介面。
 
-本次未實作 3.2 光暗排程、3.3 模型比較、第 4 節介入、第 5 節相位／恢復分析，以及第 7 節最佳化。第 6 節僅採用基礎驗證與保存參數的想法，將 QuTiP 流程改為 Qiskit。
+實驗 E1、E5、E2、E6、E7 的執行與輸出說明見 `EXPERIMENTS.md`。目前仍未實作 3.2 光暗排程、3.3 模型 B、第 4 節介入、第 5 節相位／恢復分析，以及第 7 節最佳化。第 6 節僅採用基礎驗證與保存參數的想法，將 QuTiP 流程改為 Qiskit。
 
 ## 輸出與簡單驗證
 

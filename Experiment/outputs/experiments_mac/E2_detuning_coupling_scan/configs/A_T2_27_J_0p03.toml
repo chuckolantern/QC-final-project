@@ -1,0 +1,22 @@
+[model]
+period_scn_h = 24.5
+period_liver_h = 27.0
+j_x_per_h = 0.03
+j_z_per_h = 0.03
+
+[initial]
+scn_theta = 0.0
+scn_phi = 0.0
+liver_theta = 0.0
+liver_phi = 0.0
+
+[simulation]
+duration_h = 1000.0
+output_step_h = 1.0
+max_step_h = 0.25
+seed = 2026
+
+[dissipation]
+gamma_minus_per_h = 0.0
+gamma_phi_per_h = 0.0
+gamma_collective_per_h = 0.0

@@ -58,36 +58,100 @@ CODE_SPECIFIC = {
 }
 DEVIATIONS = {
     "E1": ["依建議：Jz = ±0.01、240 h、每 0.5 h 輸出；多加一組 J = 0 當對照。",
-           "`max_step_h` 用 0.1（原本 0.05），以縮短時間；Strang 誤差 ∝ dt²，約為原本的 4 倍，"
-           "相對於這裡關心的 O(0.1–1) 效應可忽略。"],
+           "`max_step_h` 用 0.1（原本 0.05），以縮短執行時間；Strang 分解的全域誤差和 dt² 成正比，"
+           "誤差與步長的關係在 E4 量測。"],
     "E5": ["依建議計算 concurrence、糾纏熵、互資訊；沒有偏離。"],
     "E2": ["掃描範圍依建議（T₂ 24.5–28 h、J 0.001–0.03）。",
            "建議只說記錄最大 concurrence 或振幅；實際**多做了 B 組網格**（Y 本徵態初態），"
-           "因為只有這組能和 Rabi 公式做定量比對。",
+           "用途是和二能階公式 16J²/(16J²+Δ²) 做定量比對（A 組的 |00⟩ 初態不在單激發子空間內）。",
            "時長定為 1000 h（建議未指定），讓最慢的格點（預測 785 h）也能達到第一次最大交換。",
-           "`max_step_h` 用 0.25（原本 0.05）以控制 50 個 run 的時間；B 組與公式相差 ≤ 8.4×10⁻⁶，"
-           "表示步長足夠。",
-           "`B_first_max_sim_h` 用「首次進入最大值 10⁻³ 以內」判定，弱耦合時會比公式早約 0–16 h，"
-           "這是判定容差，不是物理差異。"],
+           "`max_step_h` 用 0.25（原本 0.05），以控制 50 個 run 的執行時間。",
+           "`B_first_max_sim_h` 的定義是「交換機率首次進入最大值 10⁻³ 以內的時間」，"
+           "所以記錄到的時間早於峰值本身；提早的量取決於峰的寬度。"],
     "E6": ["依建議比較 mean-field 與完整量子模擬；耦合選 J = 0.002（弱）與 0.01（原本預設）兩組。"],
     "E3": ["依建議讓肝臟一開始落後 δ 小時，但**正負號改成和計畫書 5.2 節一致**：δ > 0 代表肝臟峰值較晚，"
            "因此 `liver_theta = −2πδ/T₂`（當初建議寫成 +2πδ/25.2，那會變成肝臟超前）。",
            "δ 用 {−6, 0, 3, 6, 12} h：建議的 {0, 3, 6, 12} 再加上計畫書時差實驗用的 −6 h。",
            "耦合用 J = 0、0.002、0.01 三組：J = 0 是對照，0.002 是 E6 的弱耦合，0.01 是原本預設。",
            "Y 本徵態示範（建議的 (b)）沒有重做，已包含在 E2 的 B 組網格。",
-           "相位差用峰值時間差 d_n，並加上低振幅標記（任一峰 < 0.5 即不可靠）；這兩個規則是實作時才定的。"],
+           "相位差用峰值時間差 d_n，並加上低振幅標記（任一峰高度 < 0.5 時標為不可靠）；峰值門檻 0.2、"
+           "追蹤視窗 ±6 h、低振幅門檻 0.5 都是實作時才定的。"],
     "E4": ["依建議比較一階 Lie–Trotter 與二階 Strang，並和精確解比較。",
            "步長用 {0.8, 0.4, 0.2, 0.1, 0.05, 0.025} h（建議是 0.4–0.025，多加 0.8）；只取一個輸出區間（48 h），"
            "讓實際步長剛好等於設定值。",
-           "多加 J = 0.05 與局部 dephasing 兩種情況，分別檢查誤差和交換子大小、和耗散的關係。",
+           "多加 J = 0.05 與局部 dephasing 兩種情況，分別改變交換子大小與加入耗散。",
            "多和 Childs et al. 的一階、二階交換子上界比較（建議只引用了這篇，沒有要求比較）。"],
     "E7": ["依建議比較局部與集體 dephasing；另外加上有無耦合（J = 0 / 0.01）的交叉設計，"
-           "才能分開「耦合」與「環境」的效應。",
-           "γ = 0.01/h 是**試跑後**才定的：γ = 0.05/h 時局部 dephasing 的訊號在 240 h 內就 < 0.003，"
-           "無法分析（記在 `manifest.json` 的 `pilot_note`）。",
-           "多跑一組 90 天（2160 h）的集體 dephasing，因為 30 天內還分不出反相傾向是暫態還是會穩定。",
-           "第一版分析用 Hilbert 相位差斜率衡量鎖相，因強交換時振幅會經過零點、相位沒有定義，**改用 FFT 主週期**。",
+           "讓耦合與環境兩個因素可以分開改變。",
+           "γ = 0.01/h 是**試跑後**才定的：試跑 γ = 0.05/h 時，局部 dephasing 的 SCN Bloch 長度在 240 h 內"
+           "降到 0.003 以下，因此改用 0.01/h（記在 `manifest.json` 的 `pilot_note`）。",
+           "多跑一組 90 天（2160 h）的集體 dephasing，用來記錄 720 h 之後的行為。",
+           "第一版分析用 Hilbert 相位差斜率；訊號振幅經過零點時 Hilbert 相位沒有定義，因此**改用 FFT 主週期**。",
            "程式支援 γ₋（基底轉移），但這次沒有使用，先只看計畫書的 dephasing 通道。"],
+}
+
+PURPOSE = {  # (what the experiment does, why: the plan section or question it serves)
+    "E1": ("在相同耦合強度 |J| = 0.01/h 下，比較 Jx = Jz（XX+ZZ）、Jx = −Jz（XX−ZZ）與 J = 0 三種情況，"
+           "從 |00⟩ 開始演化 240 h，記錄兩個 qubit 的 ⟨X⟩⟨Y⟩⟨Z⟩ 與局部 purity。",
+           "計畫書第 1 節註明 XX＋ZZ coupling 是「待測試的有效模型，尚無一對一生理推導」；第 3.1 節採用 "
+           "J_x X₁X₂ + J_z Z₁Z₂。本實驗只改變耦合算符的正負號，記錄耦合形式這個假設對動力學的影響。"),
+    "E5": ("讀取 E1 三個 run 的完整 density matrix，計算每個時間點的 concurrence、兩個 qubit 的 "
+           "von Neumann entropy、全系統 entropy 與量子互資訊。",
+           "計畫書第 2.1 節指出 entanglement 會讓局部狀態成為 mixed state，因此演化時使用完整系統。"
+           "E1 只記錄局部 purity；本實驗用直接的糾纏與關聯度量描述同一批 run。"),
+    "E2": ("掃描肝臟週期 T₂ ∈ {24.5, 25.2, 26, 27, 28} h 與 J = Jx = Jz ∈ {0.001, 0.003, 0.01, 0.02, 0.03}/h，"
+           "每組跑 1000 h。A 組從 |00⟩ 開始，記錄最大 concurrence 與最低局部 purity；B 組從 Y 本徵態"
+           "（SCN +y、肝臟 −y）開始，記錄最大交換機率，並和二能階公式 16J²/(16J²+Δ²) 比較。",
+           "計畫書第 3.1 節寫道：週期可先沿用 24.5／25.2 h 作示範，並與兩者皆為 24 h 比較；耦合強度先比較"
+           "零值與小量非零值。本實驗把週期差與耦合強度展開成網格；週期相同的情況以 T₂ = 24.5 h（與 SCN 相同）"
+           "代表，沒有另跑兩者皆為 24 h 的組合。"),
+    "E6": ("對 J = 0.002 與 0.01/h，從 |00⟩ 演化 240 h，同時用乘積態（mean-field）近似積分兩個 Bloch 向量，"
+           "記錄兩者 Bloch 向量的距離與 SCN 的糾纏熵。",
+           "計畫書第 2.1 節說明演化時仍使用完整系統而不是兩個獨立的 Bloch 向量。本實驗記錄兩種描述"
+           "在同一參數下的差距。"),
+    "E7": ("比較無耗散、局部 dephasing（L = √(γ/2) Zᵢ）與集體 dephasing（L = √(γ/2)(Z₁+Z₂)），"
+           "各在 J = 0 與 J = 0.01/h 下演化 720 h，另有一組集體 dephasing 跑 2160 h；記錄 24.5 h "
+           "滑動視窗的 Pearson 係數、FFT 主週期、Bloch 長度、連通關聯 ⟨Z₁Z₂⟩ − ⟨Z₁⟩⟨Z₂⟩ 與互資訊。",
+           "對應計畫書第 2.3 節（Lindblad master equation）與第 3.3 節的模型 C。第 2.3 節列出加入 "
+           "dissipation 要檢查的項目：暫態能否消退、不同初態能否接近、擾動後能否重新建立穩定的相位關係。"),
+    "E3": ("讓肝臟的初始相位比 SCN 晚 δ ∈ {−6, 0, 3, 6, 12} h（δ > 0 為肝臟峰值較晚），"
+           "在 J = 0、0.002、0.01/h 下演化 240 h，記錄每個週期的內部相位差 d_n = t_liver,n − t_SCN,n "
+           "與最大 concurrence。",
+           "計畫書第 3.1 節要求「另比較不同初始相位」；第 5.2 節定義內部相位差 d_n（正值為肝臟較晚），"
+           "第 5.3 節要求振幅過小或多峰時標記為無法可靠判定。"),
+    "E4": ("用一階 Lie–Trotter 與二階 Strang 分解，以 dt ∈ {0.8, 0.4, 0.2, 0.1, 0.05, 0.025} h 模擬 48 h，"
+           "和精確解比較最終 density matrix 的誤差；情況包含 J = 0.01、J = 0.05 與加上局部 dephasing。",
+           "計畫書第 6 節的必要檢查包含「求解容差收斂」。原本的程式採用 Strang 分解（README 記為 O(dt²)），"
+           "本實驗量測兩種分解的誤差與步長的關係，並與 Childs et al. 的交換子誤差上界比較。"),
+}
+
+PLAN = "研究計畫 `Plan/plan.typ`（量子形式晝夜節律模型：計算研究方法 v2.0）"
+NC = "Nielsen, M. A. & Chuang, I. L., *Quantum Computation and Quantum Information*（第 4.7 節，量子系統模擬與 Trotter 公式）"
+QISKIT = ("Qiskit 文件：[RXXGate](https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.RXXGate)、"
+          "[AerSimulator](https://qiskit.github.io/qiskit-aer/stubs/qiskit_aer.AerSimulator.html)")
+REFERENCES = {
+    "E1": [PLAN + "，第 1、3.1 節", QISKIT],
+    "E5": [PLAN + "，第 2.1 節",
+           "Wootters, W. K. (1998). Entanglement of formation of an arbitrary state of two qubits. "
+           "*Phys. Rev. Lett.* 80, 2245. https://doi.org/10.1103/PhysRevLett.80.2245",
+           "Ameri, V. et al. (2015). Mutual information as an order parameter for quantum synchronization. "
+           "*Phys. Rev. A* 91, 012301. https://doi.org/10.1103/PhysRevA.91.012301"],
+    "E2": [PLAN + "，第 3.1 節", QISKIT],
+    "E6": [PLAN + "，第 2.1 節"],
+    "E7": [PLAN + "，第 2.3、3.3 節",
+           "Lindblad, G. (1976). On the generators of quantum dynamical semigroups. "
+           "*Commun. Math. Phys.* 48, 119–130. https://doi.org/10.1007/BF01608499",
+           "Giorgi, G. L., Plastina, F., Francica, G. & Zambrini, R. (2013). Spontaneous synchronization and "
+           "quantum correlation dynamics of open spin systems. *Phys. Rev. A* 88, 042115. "
+           "https://doi.org/10.1103/PhysRevA.88.042115",
+           "Giorgi, G. L., Cabot, A. & Zambrini, R. (2019). Transient synchronization in open quantum systems. "
+           "https://arxiv.org/abs/1907.06886",
+           "Roulet, A. & Bruder, C. (2018). Synchronizing the smallest possible system. "
+           "*Phys. Rev. Lett.* 121, 053601. https://doi.org/10.1103/PhysRevLett.121.053601"],
+    "E3": [PLAN + "，第 3.1、5.2、5.3 節"],
+    "E4": [PLAN + "，第 6 節", NC,
+           "Childs, A. M., Su, Y., Tran, M. C., Wiebe, N. & Zhu, S. (2021). Theory of Trotter error with "
+           "commutator scaling. *Phys. Rev. X* 11, 011020. https://doi.org/10.1103/PhysRevX.11.011020"],
 }
 
 
@@ -136,14 +200,20 @@ def write_readme(exp_dir: Path) -> dict:
         common = {k: v for k, v in first.items() if all(d.get(k) == v for d in diffs.values())}
     uses_dissipation = any(k.startswith("dissipation.") for d in diffs.values() for k in d)
 
+    what, why = PURPOSE.get(exp_id, ("（未記錄）", "（未記錄）"))
     lines = [f"# {exp_id}：{manifest['title']}", "",
-             "這份 README 說明本實驗和**原本專案**（加入實驗之前：`configs/baseline.toml` 的 48 h 模型 A "
-             "與當時程式碼）有哪些不同，方便組員互相比較。數字結果見 `RESULTS.md` 與 `summary.csv`。", "",
-             f"**問題：** {manifest['question']}", "",
-             "## 1. 參數和原本不同的地方", "",
+             "這份 README 只描述實驗做了什麼、為什麼做、參考資料，以及和**原本專案**（加入實驗之前："
+             "`configs/baseline.toml` 的 48 h 模型 A 與當時程式碼）的差異；不含結果判讀。"
+             "數字結果在 `RESULTS.md` 與 `summary.csv`。", "",
+             "## 1. 這個實驗在做什麼", "", what, "",
+             f"**問題（`manifest.json`）：** {manifest['question']}", "",
+             "## 2. 為什麼做", "", why, "",
+             "## 3. 參考資料", ""]
+    lines += [f"- {ref}" for ref in REFERENCES.get(exp_id, ["（未記錄）"])]
+    lines += ["",              "## 4. 參數和原本不同的地方", "",
              f"比較基準：{baseline_source}。只列出不同的設定；沒有列出的都和原本相同。", ""]
     if not manifest["runs"]:
-        lines += ["本實驗沒有自己的模擬 run（見第 2 節的輸入來源）。", ""]
+        lines += ["本實驗沒有自己的模擬 run（輸入來源見第 5 節）。", ""]
     else:
         lines += [f"**所有 run 共同的改動**：{describe(common)}", "",
                   "| run | 說明 | 其他改動（原本 → 本實驗） |", "|---|---|---|"]
@@ -153,20 +223,22 @@ def write_readme(exp_dir: Path) -> dict:
             note = notes[name].replace("|", "\\|")  # keep |00> from splitting the table cell
             lines.append(f"| `{name}` | {note} | {describe(rest) if rest else '—'} |")
         lines.append("")
-    lines += ["## 2. 程式與模型和原本不同的地方", ""]
+    lines += ["## 5. 程式與模型和原本不同的地方", ""]
     lines += [f"- {text}" for text in CODE_SPECIFIC.get(exp_id, [])]
     lines += [f"- {text}" for text in CODE_COMMON]
     if manifest.get("inputs"):
         lines += ["", "本實驗讀取的輸入檔："]
         lines += [f"- `{item['path']}`（{item['role']}，sha256 `{item['sha256'][:12]}…`）" for item in manifest["inputs"]]
-    lines += ["", "## 3. 和當初建議做法的差異", ""]
+    lines += ["", "## 6. 和當初建議做法的差異", "",
+              "「當初建議」指執行前列出的實驗設計（各實驗的參數範圍與方法）；以下列出實際做法與它的不同之處及原因。", ""]
     lines += [f"- {text}" for text in DEVIATIONS.get(exp_id, ["（未記錄）"])]
     versions = ", ".join(f"{k} {v}" for k, v in manifest.get("versions", {}).items())
-    lines += ["", "## 4. 怎麼比較", "",
-              "- **和原本 baseline 比：** 原本的 48 h 結果在 `outputs/baseline_001/`（若有）。第 1 節列出的就是"
+    lines += ["", "## 7. 怎麼比較", "",
+              "- **和原本 baseline 比：** 原本的 48 h 結果在 `outputs/baseline_001/`（若有）。第 4 節列出的就是"
               "全部參數差異；把本資料夾 `configs/` 中的某個 run 改回原本的值，就能單獨檢查某一項改動的影響。",
               "- **和組員的結果比：** `summary.csv` 的欄位固定，可以直接逐格相減。先比較兩邊 `manifest.json` 的 "
-              "`source_sha256` 確認程式碼相同；不同平台（ARM／x86）的數值差異約在 10⁻⁶ 以內屬正常。",
+              "`source_sha256` 確認程式碼相同。2026-12 比對時，同一設定在 Linux x86 與 macOS ARM 上的 "
+              "`summary.csv` 最大相對差為 3.6×10⁻⁶（E7）。",
               f"- **重跑：** `python -m qc_clock.cli --config configs/<run>.toml --output <新資料夾>`，"
               f"或整個實驗 `{manifest['reproduce']}`。",
               f"- **這次的執行環境：** {manifest.get('platform', '?')}；{versions}；"

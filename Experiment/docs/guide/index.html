@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量子節律報告導讀</title>
+<meta name="claude:search" content="A Traditional Chinese study guide that follows the chapters of a quantum computing final report on a two-qubit model of coupled circadian clocks. Every Hamiltonian term is paired with a grid-aligned circuit diagram that explains its job and copies as TikZ, and a schedule editor lets you chain daylight, darkness, time-zone shifts, late-night light and night meals over several days, preview the drives and the circuit at any moment, and export JSON for a Qiskit run. It reads like an annotated report outline with a built-in sequencer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE everyday study companion: calm, exact, nothing decorative
+   IDEA an annotated lab notebook over the report outline, with a sequencer for days of light and meals
+   PICTURE grid-aligned circuit diagrams drawn from the same op lists the Python code uses; a live Bloch-plane clock
+   COLOUR white ground, near-black ink, one primary blue (also the SCN qubit); semantic: liver orange, daylight amber, done green, to-do amber-brown
+   TYPE Hanken Grotesk 800 for headings + Noto Sans TC for Chinese text
+   LAYOUT title and progress list across the top; chapters as bands, text column (72ch) beside a quiet code/status panel; editor full width; stacks below 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--surface:light-dark(#f5f6f8,#1b1e23);--border:light-dark(#e2e5ea,#2e323a);
+--ink:light-dark(#16181c,#e8eaee);--muted:light-dark(#5c6370,#a1a8b3);
+--accent:light-dark(#2f55d4,#7f9cff);--q1:light-dark(#c2410c,#f0904a);--sun:light-dark(#c98f00,#e3b23c);
+--ok:light-dark(#1d7a46,#5fc48b);--warn:light-dark(#a8510a,#f0a54a);--night:light-dark(#eef0f3,#191c21);
+--r:6px;--gap:20px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Hanken Grotesk","Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(23px,2.8vw,30px);line-height:1.2;letter-spacing:-.01em;margin:0;font-weight:800}
+h3{font-size:18px;line-height:1.35;margin:28px 0 8px;font-weight:800}
+p,li{max-width:72ch}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:var(--muted)}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+.num,td.n,output,.stats b{font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--surface);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.q0{color:var(--accent);font-weight:600}.q1c{color:var(--q1);font-weight:600}
+.st{font-size:13px;font-weight:600;white-space:nowrap;padding:1px 9px;border-radius:20px;border:1.5px solid currentColor}
+.st.done{color:var(--ok)}.st.part{color:var(--muted)}.st.none,.st.plan{color:var(--warn)}
+.nd{font-size:13px;font-weight:600;color:var(--warn);border:1.5px solid var(--warn);border-radius:20px;padding:0 9px;margin-right:6px;white-space:nowrap}
+.toc{list-style:none;margin:22px 0 0;padding:0;columns:2 320px;column-gap:40px}
+.toc li{break-inside:avoid;display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--border);max-width:none}
+.toc a{color:var(--ink);text-decoration:none}.toc a:hover{color:var(--accent)}
+.toc .no{color:var(--muted);font-variant-numeric:tabular-nums}
+.cta{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;padding:0 18px;border-radius:var(--r);background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border:1.5px solid var(--border);background:var(--bg);border-radius:var(--r);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+select,input[type=number],input[type=time],input[type=text],textarea{font-size:16px;min-height:40px;padding:4px 8px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--bg)}
+textarea{width:100%;min-height:120px;font:13px/1.5 ui-monospace,Menlo,monospace}
+input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.clock{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#bloch{aspect-ratio:1;min-height:250px}#trace{min-height:280px}
+svg text{font-family:"Hanken Grotesk","Noto Sans TC",sans-serif}
+.fig svg text{font-size:13px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 24px;margin-top:12px}
+.ctrl label{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}
+nav .scroll{display:flex;gap:2px;padding:6px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 10px;border-radius:var(--r)}
+nav a:hover{background:var(--surface)}
+@media(max-width:900px){nav{position:static}}
+.ch{border-top:1px solid var(--border)}
+.ch-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:40px;align-items:start}
+aside{font-size:14.5px;line-height:1.6;border-left:1px solid var(--border);padding-left:20px}
+aside h4{margin:0 0 4px;font-size:14px}
+aside ul,aside ol{margin:0 0 14px;padding-left:18px}aside li{margin:3px 0}
+aside p{margin-bottom:14px}
+.eq{overflow-x:auto;margin:8px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 16px}
+th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:13.5px;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink)}
+.bio{border-left:3px solid var(--accent);padding-left:12px}
+.todo{border-left:3px solid var(--warn);padding-left:12px}
+ol,ul{padding-left:22px}li{margin:4px 0}
+.shot{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:10px;margin:14px 0 6px;overflow-x:auto}
+.shot img{display:block;max-width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--muted);margin-bottom:12px;max-width:72ch}
+.circ{margin:12px 0 8px}
+.circ .sv{overflow-x:auto;padding:4px 0}
+.circ svg{display:block;height:auto}
+.circ .fn{font-size:15px;margin:6px 0 4px}
+.circ .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.term{border-top:1px solid var(--border);padding:18px 0 6px}
+.term h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.copied{font-size:13px;color:var(--ok)}
+.ed{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+.lib{display:grid;gap:0;margin:0 0 14px;padding:0;list-style:none}
+.lib li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14.5px;max-width:none}
+.lib b{font-weight:600}
+.day{border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.day.dark{background:var(--surface)}
+.day-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;margin-bottom:8px}
+.day-h strong{font-variant-numeric:tabular-nums}
+.ev{display:grid;grid-template-columns:6.4em minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
+.ev .tag{font-size:14px;font-weight:600;padding-bottom:9px}
+.ev .tag.late{color:var(--accent)}.ev .tag.meal{color:var(--q1)}
+#tl{min-height:230px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:4px 18px;margin:12px 0;font-size:13.5px;color:var(--muted)}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;font:13px/1.5 ui-monospace,Menlo,monospace;overflow:auto;max-height:340px;margin:8px 0}
+.err{color:var(--warn);font-weight:600;font-size:14px}
+footer{font-size:13.5px;color:var(--muted)}
+@media(max-width:860px){.ed{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.clock,.cols{grid-template-columns:minmax(0,1fr)}#bloch{max-width:300px;width:100%;margin:0 auto}aside{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--border)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);flex:none}.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ev .tag{grid-column:1/-1;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:24px">
+<div class="wrap">
+  <h1>雙 qubit 晝夜節律模型：報告章節導讀</h1>
+  <p class="lead">依 <code>Report/report.tex</code> 的章節排列。每一節說明三件事：這節講什麼物理、對應程式哪裡、目前做到哪。標示<span class="nd" style="margin:0 4px">尚未完成</span>的段落，代表該電路或演算法還沒寫進程式。最後更新：2026-12-20。</p>
+  <ol class="toc" id="toc"></ol>
+  <a class="cta" href="#editor">打開排程編輯器</a>
+
+  <div class="clock">
+    <div class="fig" id="bloch"><svg id="sb" role="img" aria-label="Bloch 球的 X–Z 截面，SCN 與肝臟兩個向量繞 Y 軸旋轉"></svg></div>
+    <div>
+      <h3 style="margin-top:0">一個 qubit 就是一個時鐘</h3>
+      <p class="muted" style="font-size:15px">繞 Y 軸旋轉時，Bloch 向量在 X–Z 平面轉圈，<span class="q0">SCN</span>（24.5 h）與<span class="q1c">肝臟</span>（25.2 h）的 ⟨Z⟩ 各是一條 cos 曲線；週期不同，相位差每天累積。把 dissipation 調大，向量往球內縮。</p>
+      <div class="fig" id="trace"><svg id="st" role="img" aria-label="SCN 與肝臟的 Z 期望值隨時間變化"></svg></div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <label for="t">時間 t <output id="ot"></output></label>
+    <label for="gp">dephasing γ<sub>φ</sub> <output id="ogp"></output></label>
+    <label for="gm">amplitude damping γ<sub>−</sub> <output id="ogm"></output></label>
+    <input type="range" id="t" min="0" max="96" step="0.1" value="30" style="grid-row:2">
+    <input type="range" id="gp" min="0" max="0.1" step="0.002" value="0" style="grid-row:2">
+    <input type="range" id="gm" min="0" max="0.1" step="0.002" value="0" style="grid-row:2">
+  </div>
+  <div class="row" style="margin-top:10px;align-items:center">
+    <button id="play" type="button">播放</button>
+    <button id="reset" type="button">歸零 dissipation</button>
+    <div class="read" id="read"></div>
+  </div>
+  <p class="note" style="margin-top:8px">無耦合（J = 0）、無光照時單一 qubit 的精確解（Bloch 方程數值積分），用來建立直觀，不是專案電路的輸出。灰底為 19:00–07:00。</p>
+</div>
+</header>
+
+<nav aria-label="章節"><div class="scroll" id="nav"></div></nav>
+<main id="main"></main>
+
+<section class="band ch" id="next">
+<div class="wrap">
+  <div class="ch-head"><h2>下一步</h2></div>
+  <ol>
+    <li>2.8：試較小的 κ、γ，看熬夜後要幾天才恢復；或改宵夜時間。</li>
+    <li>解釋「光照延後、峰值提早」：做相位反應分析。</li>
+    <li>畫 Trotter 誤差對 δt 的 log–log 圖，填 3.1。</li>
+    <li>加 shots 量測，決定是否上 IBM QPU（只能跑少數幾步），填 3.4。</li>
+  </ol>
+  <footer style="margin-top:24px">繳交期限 2026-12-28。電路圖由頁面依 <code>physics/model.py</code>、<code>physics/schedule.py</code>、<code>physics/dissipation.py</code> 相同的 gate 順序繪製；硬體版本由 Qiskit <code>transpile</code> 產生。</footer>
+</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MODEL = {T1:24.5, T2:25.2, Jx:0.01, Jz:0.01, dt:0.05, out:0.1};
+const W1 = 2*Math.PI/MODEL.T1, W2 = 2*Math.PI/MODEL.T2;
+
+/* ============ circuit renderer: 20 px grid, SVG + TikZ from one op list ============ */
+const G = 20, WY = q => 40 + 80*q, CY = 180, L = 100;
+const cjk = c => /[\u2e80-\u9fff\uff00-\uffef]/.test(c);
+const tw = (s, z) => [...String(s)].reduce((a, c) => a + (cjk(c) ? z : c === " " ? z*.3 : z*.6), 0);
+const up = v => Math.ceil(v/G)*G;
+const occ = (o, nq) => o.k === "g" || o.k === "k" ? [o.q] : o.k === "m" ? [...Array(nq).keys()].filter(q => q >= o.q) : [...Array(nq).keys()];
+const cw = o => o.k === "zz" ? up(30 + Math.max(tw("ZZ",13), tw(o.p||"",11)) + 6)
+  : o.k === "bar" || o.k === "snap" || o.k === "m" ? 40
+  : Math.max(60, up(Math.max(tw(o.n.replace("_",""),14), tw(o.p||"",11)) + 22));
+const texName = n => n === "S†" ? "$S^\\dagger$" : n === "|0⟩" ? "$|0\\rangle$" : n === "√X" ? "$\\sqrt{X}$" : n.includes("_") ? `$${n.split("_")[0]}_{${n.split("_")[1]}}$` : /^[A-Za-z]{2,}$/.test(n) ? `\\textsf{${n}}` : `$${n}$`;
+const texNum = p => p.replace(/−/g,"-").replace(/π/g,"\\pi ");
+function circuit(ops, opt = {}){
+  const nq = opt.nq || 2, cl = ops.some(o => o.k === "m"), labels = ["q₀ SCN","q₁ 肝臟"], tl = ["$q_0$ (SCN)","$q_1$ (liver)"];
+  const next = Array(nq).fill(0), cols = [];
+  ops.forEach(o => { const oc = occ(o, nq), c = Math.max(...oc.map(q => next[q])); oc.forEach(q => next[q] = c + 1); o._c = c; cols[c] = Math.max(cols[c]||0, cw(o)); });
+  const xs = []; let x = L + 40; cols.forEach((w, i) => { xs[i] = x; x += w + G; });
+  const Wd = x + G, Hd = cl ? 220 : WY(nq-1) + 40;
+  const S = [], T = [];
+  const ln = (x1,y1,x2,y2,stc="var(--ink)",dash="",w=1.6) => { S.push(`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${stc}" stroke-width="${w}" fill="none" stroke-linejoin="round" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:""}/>`); T.push(`\\draw[line width=0.7pt${dash?",dashed,gray":""}] (${x1},${y1}) -- (${x2},${y2});`); };
+  const box = (x,y,w,h,dash) => { S.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"${dash?' stroke-dasharray="5 4"':""}/>`); T.push(`\\draw[line width=0.7pt,fill=white${dash?",dashed":""},rounded corners=1pt] (${x},${y}) rectangle (${x+w},${y+h});`); };
+  const dot = (x,y,r) => { S.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ink)"/>`); T.push(`\\fill (${x},${y}) circle[radius=${(r*.025).toFixed(3)}cm];`); };
+  const txt = (x,y,s,z,tex,anchor="middle",col="var(--ink)",wt=400) => {
+    const m = /^([A-Za-z]+)_([A-Za-z]+)$/.exec(s);
+    const body = m ? `${esc(m[1])}<tspan font-size="${z-3}" dy="4">${esc(m[2])}</tspan>` : esc(s);
+    S.push(`<text x="${x}" y="${y}" font-size="${z}" font-weight="${wt}" fill="${col}" text-anchor="${anchor}" dominant-baseline="central">${body}</text>`);
+    T.push(`\\node[${anchor === "end" ? "anchor=east," : anchor === "start" ? "anchor=west," : ""}font=${z >= 13 ? "\\small" : "\\scriptsize"}] at (${x},${y}) {${tex}};`);
+  };
+  for(let q = 0; q < nq; q++){ ln(L, WY(q), Wd - G, WY(q)); dot(L, WY(q), 4); txt(L - 12, WY(q), labels[q], 13, tl[q], "end"); }
+  if(cl){ S.push(`<path d="M${L} ${CY-2} H${Wd-G} M${L} ${CY+2} H${Wd-G}" stroke="var(--muted)" stroke-width="1.2" fill="none" stroke-linejoin="round"/>`); T.push(`\\draw[double,gray] (${L},${CY}) -- (${Wd-G},${CY});`); txt(L-12, CY, "c", 13, "$c$", "end", "var(--muted)"); }
+  ops.forEach(o => {
+    const x0 = xs[o._c], w = cols[o._c], cx = x0 + w/2;
+    if(o.k === "g" || o.k === "k"){
+      const y = WY(o.q); box(x0, y-20, w, 40, o.k === "k");
+      if(o.p){ txt(cx, y-6, o.n, 14, texName(o.n), "middle", "var(--ink)", 600); txt(cx, y+10, o.p, 11, o.t ? `$${o.t}$` : `$${texNum(o.p)}$`, "middle", "var(--muted)"); }
+      else txt(cx, y, o.n, 14, texName(o.n), "middle", "var(--ink)", 600);
+    } else if(o.k === "g2"){
+      const y0 = WY(0), y1 = WY(1); box(x0, y0-20, w, y1-y0+40);
+      [[x0,y0],[x0+w,y0],[x0,y1],[x0+w,y1]].forEach(([a,b]) => dot(a,b,3));
+      txt(cx, (y0+y1)/2 - (o.p ? 8 : 0), o.n, 14, texName(o.n), "middle", "var(--ink)", 600);
+      if(o.p) txt(cx, (y0+y1)/2 + 10, o.p, 11, o.t ? `$${o.t}$` : `$${texNum(o.p)}$`, "middle", "var(--muted)");
+    } else if(o.k === "zz"){
+      const lx = x0 + 20; ln(lx, WY(0), lx, WY(1)); dot(lx, WY(0), 5); dot(lx, WY(1), 5);
+      txt(lx + 10, 72, "ZZ", 13, "$ZZ$", "start", "var(--ink)", 600);
+      if(o.p) txt(lx + 10, 90, o.p, 11, o.t ? `$${o.t}$` : `$${texNum(o.p)}$`, "start", "var(--muted)");
+    } else if(o.k === "m"){
+      const y = WY(o.q); box(x0, y-20, w, 40);
+      S.push(`<path d="M${cx-13} ${y+8} C${cx-9} ${y-8} ${cx+9} ${y-8} ${cx+13} ${y+8} M${cx} ${y+10} L${cx+8} ${y-8}" stroke="var(--ink)" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`);
+      T.push(`\\draw[line width=0.7pt] (${cx-13},${y+8}) .. controls (${cx-9},${y-8}) and (${cx+9},${y-8}) .. (${cx+13},${y+8}); \\draw[line width=0.7pt] (${cx},${y+10}) -- (${cx+8},${y-8});`);
+      ln(cx, y+20, cx, CY, "var(--muted)"); dot(cx, CY, 3.5); txt(cx + 8, CY - 10, String(o.c), 11, `$${o.c}$`, "start", "var(--muted)");
+    } else if(o.k === "bar"){
+      ln(cx, 20, cx, (cl ? CY : WY(nq-1)) + 20, "var(--muted)", "5 4", 1.4);
+    } else if(o.k === "snap"){
+      ln(cx, 20, cx, WY(nq-1) + 20, "var(--muted)", "2 4", 1.4); txt(cx, 9, o.p || "ρ", 12, o.t ? `$${o.t}$` : "$\\rho$", "middle", "var(--muted)");
+    }
+  });
+  const svg = `<svg viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" role="img" aria-label="${esc(opt.aria || "量子電路")}" style="${Wd > 760 ? "max-width:none" : "max-width:100%"}">${S.join("")}</svg>`;
+  const tikz = `% ${opt.aria || "circuit"} (20 px grid, 1 px = 0.025 cm)\n\\begin{tikzpicture}[x=0.025cm,y=-0.025cm,line join=round,line cap=round]\n${T.join("\n")}\n\\end{tikzpicture}`;
+  return {svg, tikz};
+}
+const TIKZ = {};
+let cid = 0;
+function figure(ops, fn, aria, fixed, nq){
+  const id = fixed || "c" + (cid++), c = circuit(ops.map(o => ({...o})), {aria, nq});
+  TIKZ[id] = c.tikz;
+  return `<div class="circ"><div class="sv">${c.svg}</div>${fn ? `<p class="fn"><b>功用：</b>${fn}</p>` : ""}<div class="tools"><button type="button" class="sm" data-tikz="${id}">複製 TikZ</button><span class="copied" id="m${id}" aria-live="polite"></span></div></div>`;
+}
+
+/* op lists (same gate order as model.py / schedule.py) */
+const g = (q, n, p, t) => ({k:"g", q, n, p, t});
+const RYh = q => g(q, "R_Y", q ? "ω₂δt/2" : "ω₁δt/2", q ? "\\omega_2\\delta t/2" : "\\omega_1\\delta t/2");
+const Rh = q => g(q, "R", q ? "(θ₂, φ₂)" : "(θ₁, φ₁)", q ? "(\\theta_2,\\varphi_2)" : "(\\theta_1,\\varphi_1)");
+const XX = {k:"g2", n:"R_XX", p:"2Jx·δt", t:"2J_x\\delta t"}, ZZ = {k:"zz", p:"2Jz·δt", t:"2J_z\\delta t"};
+const numStep = (b1 = 0, b2 = 0) => {
+  const loc = [[0, W1, b1], [1, W2, b2]].map(([q, w, b]) => b === 0
+    ? g(q, "R_Y", (w*MODEL.dt/2).toFixed(5))
+    : g(q, "R", `(${(Math.hypot(w,b)*MODEL.dt/2).toFixed(5)}, ${Math.atan2(w,b).toFixed(3)})`));
+  return [...loc, {k:"g2", n:"R_XX", p:(2*MODEL.Jx*MODEL.dt).toFixed(4)}, {k:"zz", p:(2*MODEL.Jz*MODEL.dt).toFixed(4)}, ...loc.map(o => ({...o}))];
+};
+const HW = [["√X",[0],""],["RZ",[0],"1.577"],["√X",[0],""],["RZ",[0],"−π/2"],["√X",[1],""],["RZ",[1],"1.577"],["ECR",[0,1],""],["X",[0],""],["RZ",[0],"−π/2"],["RZ",[1],"−3.141"],["√X",[1],""],["RZ",[1],"−π"],["ECR",[0,1],""],["RZ",[0],"π/2"],["√X",[0],""],["RZ",[0],"−π"],["√X",[1],""],["RZ",[1],"π/2"],["ECR",[0,1],""],["X",[0],""],["RZ",[0],"−π/2"],["RZ",[1],"−3.141"],["√X",[1],""],["RZ",[1],"−π"],["ECR",[0,1],""],["√X",[0],""],["RZ",[0],"−0.006"],["√X",[0],""],["RZ",[1],"−π"],["√X",[1],""],["RZ",[1],"3.135"],["√X",[1],""]]
+  .map(([n, q, p]) => q.length === 2 ? {k:"g2", n} : g(q[0], n === "RZ" ? "R_Z" : n, p));
+
+const TERMS = [
+{t:"初態準備", st:"done", code:"<code>model.py</code> 的 <code>preparation()</code>",
+ ops:[g(0,"R_Y","θ_scn","\\theta_1"), g(0,"R_Z","φ_scn","\\phi_1"), g(1,"R_Y","θ_liv","\\theta_2"), g(1,"R_Z","φ_liv","\\phi_2")],
+ fn:"把兩個 qubit 從 |0⟩ 轉到指定的起始方向，也就是設定兩個時鐘一開始的相位。",
+ eq:`$$|\\psi_i(0)\\rangle=R_Z(\\phi_i)\\,R_Y(\\theta_i)\\,|0\\rangle$$`,
+ txt:`$\\theta$ 是起點在 X–Z 平面上的角度，$\\phi$ 把向量轉出平面。預設全為 0，起點是 $|00\\rangle$，兩個 $\\langle Z\\rangle$ 都從 +1 開始。`,
+ bio:`實驗開始那一刻，SCN 和肝臟各自的節律相位。`},
+{t:"自由轉動", st:"done", code:"<code>append_step()</code> 前後兩個 <code>ry</code>",
+ ops:[RYh(0), RYh(1)],
+ fn:"讓每個時鐘依自己的週期往前走半步；一步的前後各放一次。",
+ eq:`$$e^{-i\\frac{\\omega_i}{2}Y_i\\cdot\\frac{\\delta t}{2}}=R_Y\\!\\left(\\tfrac{\\omega_i\\delta t}{2}\\right)$$`,
+ txt:`SCN 每半步轉 $\\tfrac{2\\pi}{24.5}\\cdot\\tfrac{0.05}{2}=0.00641$ rad；轉滿一圈就是一個週期。`,
+ bio:`沒有外界訊號時，時鐘按固有週期走（free-running period）。`},
+{t:"XX 耦合", st:"done", code:"<code>append_step()</code> 的 <code>rxx</code>",
+ ops:[XX],
+ fn:"同時作用在兩個 qubit，讓兩個時鐘互相影響；它會產生 entanglement。",
+ eq:`$$e^{-iJ_xX_1X_2\\,\\delta t}=R_{XX}(2J_x\\delta t)$$`,
+ txt:`每步角度 $2\\times0.01\\times0.05=0.001$ rad。baseline 的局部 purity 下降就是它和 ZZ 造成的。`,
+ bio:`SCN 與肝臟之間的神經與荷爾蒙訊號，被抽象成一個耦合項，沒有一對一的生理推導。`},
+{t:"ZZ 耦合", st:"done", code:"<code>append_step()</code> 的 <code>rzz</code>",
+ ops:[ZZ],
+ fn:"耦合的另一個分量：依兩個 qubit 是否同向，給它們不同的相位。",
+ eq:`$$e^{-iJ_zZ_1Z_2\\,\\delta t}=R_{ZZ}(2J_z\\delta t)$$`,
+ txt:`$X_1X_2$ 與 $Z_1Z_2$ 互相 commute，所以兩個耦合 gate 依序放不產生額外誤差。兩個實心點以直線相連是 $R_{ZZ}$ 的畫法，對兩個 qubit 對稱。`,
+ bio:`同上。保留兩種耦合，是為了測試耦合形式對結果的影響。`},
+{t:"日光照在 SCN", st:"done", code:"<code>schedule.py</code> 的 <code>append_driven_step()</code>",
+ ops:[Rh(0), RYh(1)],
+ fn:"把「這一刻的光照強度」轉成 SCN 的旋轉軸：白天往 X 偏，晚上回到 Y。",
+ eq:`$$\\tfrac{\\omega_1}{2}Y_1+\\tfrac{b_1(t)}{2}X_1=\\tfrac{\\Omega_1}{2}(\\cos\\varphi_1X_1+\\sin\\varphi_1Y_1)\\;\\Rightarrow\\;R\\!\\left(\\tfrac{\\Omega_1\\delta t}{2},\\varphi_1\\right)$$`,
+ txt:`$b_1(t)=g_L\\ell(t)$，$\\Omega_1=\\sqrt{\\omega_1^2+b_1^2}$，$\\varphi_1=\\operatorname{atan2}(\\omega_1,b_1)$。自由轉動加光照仍是繞某一軸的旋轉，Qiskit 的 <code>RGate</code> 可以一次精確做到。沒有光時 $\\varphi_1=\\pi/2$，退化成原本的 $R_Y$；測試已確認不加驅動時和 baseline 完全相同。`,
+ bio:`視網膜接收的光經神經傳到 SCN，每天重設中樞時鐘（entrainment）。光只直接打在 SCN。`},
+{t:"熬夜的夜間光", st:"done", code:"<code>schedule.py</code>，事件 <code>late_light</code>",
+ ops:[Rh(0), RYh(1)],
+ fn:"和日光同一個 gate；在脈衝那幾步裡 X 分量變大，旋轉軸更偏向 X。",
+ eq:`$$b_1(t)=g_L\\ell(t)+A_L\\,f(t;t_L,\\tau_L)$$`,
+ txt:`$f$ 是矩形脈衝，例如 23:00 開始、持續 1 小時。起訖時間必須落在步長格點上（0.05 h 的倍數），中點取樣才不會跨過跳點。`,
+ bio:`晚上開燈或滑手機的額外光照。人類光 PRC 顯示，前半夜的光通常讓時鐘延後（Khalsa 2003）。`},
+{t:"進食脈衝打在肝臟", st:"done", code:"<code>schedule.py</code>，事件 <code>meal</code>",
+ ops:[RYh(0), Rh(1)],
+ fn:"在吃東西的那段時間，把肝臟的旋轉軸往 X 推，SCN 只能透過耦合感受到。",
+ eq:`$$\\tfrac{\\omega_2}{2}Y_2+\\tfrac{b_2(t)}{2}X_2\\;\\Rightarrow\\;R\\!\\left(\\tfrac{\\Omega_2\\delta t}{2},\\varphi_2\\right),\\quad b_2(t)=A_F\\,f(t;t_F,\\tau_F)$$`,
+ txt:`選 $X$ 軸，是因為它和自由轉動的 $Y$ 不 commute，才會真正改變軌跡；這不是進食的微觀機制。測試已確認 J = 0 時 SCN 完全不受影響。`,
+ bio:`進食訊號（血糖、胰島素等）直接作用在肝臟。限時餵食可以只移動肝臟時鐘，SCN 幾乎不動（Damiola 2000）。`},
+{t:"完整的一步", st:"done", code:"<code>schedule.py</code> 的 <code>build_schedule_circuit()</code>",
+ ops:[Rh(0), Rh(1), XX, ZZ, Rh(0), Rh(1)],
+ fn:"模擬 δt = 0.05 h 的一小段時間；角度依步長中點的光照與進食重新計算，一天接 480 個。",
+ eq:`$$U(\\delta t)\\approx e^{-iH_{A}(t_m)\\delta t/2}\\,e^{-iH_B\\delta t}\\,e^{-iH_{A}(t_m)\\delta t/2},\\quad t_m=t+\\tfrac{\\delta t}{2}$$`,
+ txt:`有光照與耦合時，和高精度參考解比對，步長減半誤差約變 1/4（二階）。`,
+ bio:`把「這一刻有沒有光、有沒有吃東西」轉成這一步的 gate 角度。`},
+{t:"Lindblad：SCN 回正、肝臟放鬆", st:"done", code:"<code>physics/dissipation.py</code>",
+ ops:[RYh(0), RYh(1), XX, ZZ, RYh(0), RYh(1), {k:"bar"}, {k:"k", q:0, n:"Restore", p:"p_κ", t:"p_\\kappa"}, g(1,"S†",""), g(1,"H",""), {k:"k", q:1, n:"AmpDamp", p:"p_γ", t:"p_\\gamma"}, g(1,"H",""), g(1,"S","")],
+ fn:"每一步之後，SCN 以機率 p_κ 被重新對時到自己的節律；肝臟往「沒有節律」的 +Y 放鬆。虛線框表示這不是 unitary gate，而是 Kraus channel。",
+ eq:`$$p_\\kappa=1-e^{-\\kappa\\delta t},\\qquad p_\\gamma=1-e^{-\\gamma\\delta t}$$`,
+ txt:`SCN：jump operator $\\sqrt\\kappa\\,|\\psi_\\text{ref}(t)\\rangle\\langle j|$，$|\\psi_\\text{ref}(t)\\rangle$ 是沒有光、沒有耦合時 SCN 此刻應在的狀態。肝臟：$\\sqrt\\gamma\\,|{+}i\\rangle\\langle{-}i|$，用 Y 基底的 amplitude damping 實現。換算公式已和 <code>expm</code> 精確解比對，差 ≤ 10⁻¹⁵。`,
+ bio:`SCN 被打亂後會回到自己的節律；肝臟沒有人帶，節律會淡掉。代價：SCN 的相位也被拉回 24.5 h，所以不會完全跟 24 h 的光走。`},
+{t:"Shots 量測", st:"plan", code:"尚未寫入程式",
+ ops:[g(0,"H",""), {k:"m", q:0, c:0}, {k:"m", q:1, c:1}],
+ fn:"把量子態變成一串 0/1 結果。先加 H 再量 q₀ 得到 ⟨X⟩；直接量 q₁ 得到 ⟨Z⟩。",
+ eq:`$$\\hat s=\\frac{N_0-N_1}{N_s},\\qquad \\mathrm{SE}=\\sqrt{\\frac{1-s^2}{N_s}}$$`,
+ txt:`<span class="nd">尚未完成</span>真實 QPU 只能拿到這種量測結果，取代模擬器直接讀出的 ρ。`,
+ bio:`相當於實驗中有限次取樣的測量誤差。`}
+];
+const termHTML = TERMS.map(x => `<div class="term"><h3>${x.t}<span class="st ${x.st}">${x.st === "done" ? "已實作" : "尚未完成"}</span></h3>
+  ${figure(x.ops, x.fn, x.t + "的電路")}
+  <div class="eq">${x.eq}</div><p>${x.txt}</p><p class="bio"><b>生物對應：</b>${x.bio}</p>
+  <p class="muted" style="font-size:14px">程式：${x.code}</p></div>`).join("");
+
+const stepSym = figure([RYh(0), RYh(1), XX, ZZ, RYh(0), RYh(1)],
+  "模擬沒有外界訊號時的一小段時間 δt：先各自轉半步，再耦合一整步，再各自轉半步。", "一個 Strang 步");
+const first3 = figure([g(0,"R_Y","0"), g(0,"R_Z","0"), g(1,"R_Y","0"), g(1,"R_Z","0"), {k:"snap", p:"ρ₀", t:"\\rho_0"},
+  ...[0,1,2].flatMap(() => [{k:"bar"}, ...numStep()]), {k:"snap", p:"ρ₁", t:"\\rho_1"}],
+  "準備初態，存下 ρ₀，接上 3 個步，再存一次 ρ。完整 baseline 就是把步重複 960 次，每 2 步存一次。", "初態加前三步");
+const hwFig = figure(HW, "這是同一個 Trotter 步交給 IBM 硬體時的樣子：只剩 RZ、√X、X 與雙 qubit ECR。每個 RXX 或 RZZ 要用 2 個 ECR。", "轉譯成 IBM 原生 gate 的一步");
+
+/* ============ dissipation ops (dissipation.py) and the two-week events ============ */
+const KAPPA = 0.05, GAMMA = 0.05;
+const pDiss = r => 1 - Math.exp(-r*MODEL.dt);
+const dissOps = (kappa, gamma) => [
+  ...(kappa > 0 ? [{k:"k", q:0, n:"Restore", p:pDiss(kappa).toFixed(4)}] : []),
+  ...(gamma > 0 ? [g(1,"S†",""), g(1,"H",""), {k:"k", q:1, n:"AmpDamp", p:pDiss(gamma).toFixed(4)}, g(1,"H",""), g(1,"S","")] : [])];
+const fullStep = (b1, b2, kappa = KAPPA, gamma = GAMMA) => [...numStep(b1, b2), ...(kappa > 0 || gamma > 0 ? [{k:"bar"}, ...dissOps(kappa, gamma)] : [])];
+const sun = h => h >= 7 && h < 19 ? Math.sin(Math.PI*(h-7)/12)**2 : 0;
+const SC = {g:0.1, aL:0.05, aF:0.2};   /* schedules/three_weeks_*.json */
+const EVENTS = [
+ {t:"夜裡睡覺", when:"03:00，每一組都一樣", who:"沒有", b:[0, 0],
+  what:"兩個時鐘都只用 R<sub>Y</sub> 照自己的週期走；R<sub>XX</sub>、R<sub>ZZ</sub> 讓它們互相影響。",
+  bio:"沒有光、沒有進食，時鐘照自己的步調走。"},
+ {t:"白天日光", when:"13:00，每一組都一樣", who:"SCN", b:[SC.g*sun(13.025), 0],
+  what:"SCN 的 R<sub>Y</sub> 換成 R(θ, φ)：φ 從 π/2 變小，轉軸往 X 傾斜。肝臟不變。",
+  bio:"眼睛收到的光傳到 SCN。光只直接打在 SCN。"},
+ {t:"吃午餐", when:"12:30，三餐都一樣（07:00、12:00、18:00 各 1 h）", who:"SCN（日光）＋肝臟（進食）", b:[SC.g*sun(12.525), SC.aF],
+  what:"兩個 qubit 都變成 R gate：SCN 因為日光，肝臟因為進食。兩件事同時發生，就在同一步一起改。",
+  bio:"進食訊號（血糖、胰島素）直接作用在肝臟；SCN 只能透過耦合間接感受到。"},
+ {t:"熬夜開燈", when:"22:00–02:00，只有熬夜週", who:"SCN", b:[SC.aL, 0],
+  what:"晚上本來是 R<sub>Y</sub>，現在 SCN 又變成 R gate；強度比白天弱（0.05 對 0.1）。",
+  bio:"開燈、看手機。晚上的光讓 SCN 在不該被照到的時間被推一下。"},
+ {t:"吃宵夜", when:"23:00–24:00，只有熬夜週", who:"SCN（燈光）＋肝臟（宵夜）", b:[SC.aL, SC.aF],
+  what:"和吃午餐同樣的形狀，只是 SCN 的角度來自燈光，而且發生在肝臟本來「休息」的時間。",
+  bio:"在肝臟節律的錯誤時間給它進食訊號。"}];
+const eventHTML = EVENTS.map(e => `<div class="term"><h3>${e.t}<span class="st part">${e.when}</span></h3>
+  <p><b>打在誰：</b>${e.who}。<b>電路哪裡變了：</b>${e.what}</p>
+  ${figure(fullStep(...e.b), `t = ${e.when.slice(0,5)} 的一步。虛線左邊是時鐘本身與兩者的耦合，右邊是身體內部的回正（每一步都一樣）。這一步 b₁ = ${e.b[0].toFixed(3)}、b₂ = ${e.b[1].toFixed(3)} h⁻¹。`, e.t + "的一步電路")}
+  <p class="bio"><b>現實對應：</b>${e.bio}</p></div>`).join("");
+const restoreFig = figure([g(0,"|0⟩",""), g(0,"R_Y","θ₀","\\theta_1"), g(0,"R_Z","φ₀","\\phi_1"), g(0,"R_Y","ω₁t","\\omega_1 t")],
+  "Restore 方框裡面：以很小的機率 p（每步約 0.25%）把 SCN 清回 |0⟩，再轉到「如果沒有光、沒有耦合，此刻應在的位置」。其餘 99.75% 什麼都不做。", "SCN 重新對時的內部", null, 1);
+const liverFig = figure([g(1,"S†",""), g(1,"H",""), {k:"k", q:1, n:"AmpDamp", p:"p"}, g(1,"H",""), g(1,"S","")],
+  "肝臟的放鬆：S†·H 把 Y 軸轉成 Z 軸，做 amplitude damping，再轉回來。效果是肝臟慢慢往 +Y（不會轉動的位置）靠，也就是「沒有人帶，節律會淡掉」。", "肝臟放鬆通道");
+
+/* ============ chapters ============ */
+const CH = [
+{id:"abs",no:"摘要",title:"Abstract",st:"part",
+ body:`<p>骨架已寫好：問題（SCN 與肝臟時鐘的失同步）、方法（雙 qubit 類比、Trotter 分解成 $R_Y$、$R_{XX}$、$R_{ZZ}$ 與驅動用的 $R$ gate、Aer density-matrix 模擬）。</p>
+ <p class="todo">缺：一到兩句主要結果（時差後相位差怎麼變、shots 誤差多大），以及一句限制。等第 3 章有數字再寫。</p>`,
+ side:`<h4>寫作提醒</h4><p>摘要最後寫。開頭說清楚「不主張生物時鐘是量子系統」。</p>`},
+{id:"intro",no:"1",title:"Introduction",st:"part",
+ body:`<h3>生物動機</h3><p>SCN 是中樞時鐘，主要被光重設；肝臟是周邊時鐘，也受進食時間影響。限時餵食的動物實驗顯示兩者可以被拆開。時差就是外部光照排程突然平移。</p>
+ <h3>為什麼用量子電路</h3><p>標準節律模型是古典 limit-cycle 振盪器。我們把它當成練習量子電腦核心應用 <b>Hamiltonian simulation</b> 的情境：在 Bloch 球上轉的 qubit 是最簡單的振盪器；兩個耦合 qubit 加外部驅動，小到能和精確解比對，又能展示 Trotter 誤差、量測統計與硬體雜訊。</p>
+ <h3>三個研究問題</h3><ol><li>如何把含驅動的雙 qubit Hamiltonian 編譯成 Qiskit 電路？準確度多少？</li><li>光照排程平移（時差）時，SCN 與肝臟的相位差如何反應？</li><li>有限 shots 或硬體雜訊會讓我們少看到什麼？</li></ol>`,
+ side:`<h4>報告裡要你填</h4><ul><li>My contribution：你負責哪一部分</li><li>研究問題依實際完成內容刪改</li></ul><h4>參考文獻</h4><p>Mohawk 2012、Damiola 2000、Stokkan 2001、Jewett 1999、Lloyd 1996</p>`},
+{id:"read",no:"2.0",title:"先看懂符號：狀態、軸與 gate 代表什麼",st:"done",
+ body:`<p>整個模型只有兩個 qubit：<span class="q0">q₀ = SCN</span>（中樞時鐘），<span class="q1c">q₁ = 肝臟</span>（周邊時鐘）。<b>每個 qubit 就是一個時鐘</b>，它的狀態畫成 Bloch 球上的一根箭頭，箭頭指向哪裡，就是這個時鐘現在走到一天中的哪個時刻。</p>
+ <h3>時鐘面：箭頭在 X–Z 平面上轉圈</h3>
+ <svg viewBox="0 0 400 340" width="400" style="max-width:100%;height:auto;display:block;margin:8px 0 4px" role="img" aria-label="時鐘面：Bloch 球的 X–Z 截面，標出 |0⟩、|1⟩、X 正負方向代表的節律時刻，Y 軸是垂直紙面的轉軸">
+ <circle cx="200" cy="170" r="110" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+ <path d="M80 170 H320 M200 50 V290" stroke="var(--border)" stroke-width="1.2"/>
+ <path d="M248 72 A110 110 0 0 1 296 116" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M296 116 L284 112 M296 116 L294 103" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+ <text x="300" y="86" font-size="12.5" fill="var(--accent)">時間往前</text>
+ <circle cx="200" cy="60" r="6" fill="var(--ink)"/><circle cx="310" cy="170" r="5" fill="var(--muted)"/><circle cx="200" cy="280" r="6" fill="var(--ink)"/><circle cx="90" cy="170" r="5" fill="var(--muted)"/>
+ <text x="200" y="22" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">|0⟩：⟨Z⟩ = +1</text>
+ <text x="200" y="40" font-size="12.5" fill="var(--muted)" text-anchor="middle">節律高峰</text>
+ <text x="200" y="312" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">|1⟩：⟨Z⟩ = −1</text>
+ <text x="200" y="330" font-size="12.5" fill="var(--muted)" text-anchor="middle">節律低谷</text>
+ <text x="324" y="166" font-size="13" font-weight="700" fill="var(--ink)">+X</text>
+ <text x="324" y="184" font-size="12" fill="var(--muted)">高峰後 ¼ 圈</text>
+ <text x="76" y="166" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="end">−X</text>
+ <text x="76" y="184" font-size="12" fill="var(--muted)" text-anchor="end">低谷後 ¼ 圈</text>
+ <circle cx="200" cy="170" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+ <path d="M194 164 L206 176 M206 164 L194 176" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+ <text x="214" y="196" font-size="12.5" fill="var(--ink)">Y 軸：垂直紙面的轉軸</text>
+</svg>
+ <p class="note">沒有任何干擾時，箭頭繞 Y 軸轉，在 X–Z 平面上走一圈就是一個週期（SCN 24.5 h、肝臟 25.2 h）。圖中箭頭從 |0⟩ 出發，往 +X、|1⟩、−X 走，再回到 |0⟩。</p>
+ <table class="stack"><thead><tr><th>符號</th><th>在 Bloch 球上</th><th>在模型裡的意思</th></tr></thead><tbody>
+ <tr><td data-l="符號">|0⟩</td><td data-l="Bloch 球">北極，⟨Z⟩ = +1</td><td data-l="意思">節律的<b>高峰</b>。模擬從這裡開始，所以 t = 0 是高峰。</td></tr>
+ <tr><td data-l="符號">|1⟩</td><td data-l="Bloch 球">南極，⟨Z⟩ = −1</td><td data-l="意思">節律的<b>低谷</b>，高峰後半圈。</td></tr>
+ <tr><td data-l="符號">⟨Z⟩</td><td data-l="Bloch 球">箭頭的上下分量</td><td data-l="意思"><b>節律訊號</b>，我們畫的曲線都是它。可以想成時鐘基因表現的高低，但這是類比，沒有對應到某個特定分子。它的峰值間隔就是週期。</td></tr>
+ <tr><td data-l="符號">⟨X⟩</td><td data-l="Bloch 球">箭頭的左右分量</td><td data-l="意思">比 ⟨Z⟩ 晚 ¼ 圈的訊號。⟨X⟩ 和 ⟨Z⟩ 合起來，才能分辨「正在上升」還是「正在下降」，也就是確定時鐘的<b>相位</b>。</td></tr>
+ <tr><td data-l="符號">⟨Y⟩</td><td data-l="Bloch 球">箭頭沿轉軸的分量</td><td data-l="意思"><b>不會轉的部分</b>。箭頭越貼近 Y 軸，在時鐘面上的投影越短，⟨Z⟩ 擺動越小，節律越弱。+Y 就是肝臟放著不管時會停下來的「沒有節律」位置。</td></tr>
+ <tr><td data-l="符號">箭頭長度 |r|</td><td data-l="Bloch 球">1 在球面上，&lt; 1 縮進球內</td><td data-l="意思"><b>節律清不清楚</b>。長度 1 代表相位完全確定；變短代表相位變得模糊，原因可能是和另一個時鐘糾纏，或 Lindblad 的衰減。</td></tr>
+ <tr><td data-l="符號">相位差</td><td data-l="Bloch 球">兩根箭頭的夾角</td><td data-l="意思">肝臟落後 SCN 多久。換算成小時，就是兩條 ⟨Z⟩ 曲線峰值的時間差。</td></tr></tbody></table>
+ <h3>每種 gate 對時鐘做了什麼</h3>
+ <p>Gate 就是「把箭頭轉一下」。轉哪個軸、轉多少，決定了它的意思。</p>
+ <table class="stack"><thead><tr><th>Gate</th><th>對箭頭做的事</th><th>對時鐘的意思</th><th>什麼時候出現</th></tr></thead><tbody>
+ <tr><td data-l="Gate"><b>R<sub>Y</sub>(θ)</b></td><td data-l="動作">繞 Y 軸轉 θ</td><td data-l="意思"><b>時鐘往前走</b>。轉 2π 是一整個週期；每一步（3 分鐘）SCN 走 0.0128 rad。</td><td data-l="時機">沒有光、沒有進食的每一步</td></tr>
+ <tr><td data-l="Gate"><b>R(θ, φ)</b></td><td data-l="動作">繞 X–Y 平面上某根軸轉；φ 是那根軸的方向</td><td data-l="意思"><b>時鐘往前走，同時被外界推一下</b>。φ = π/2 時軸就是 Y，等於 R<sub>Y</sub>；φ 越小，軸越往 X 偏，外界的推力越強。例如中午日光最強時 SCN 的 φ = 1.20，熬夜燈光時 1.38，沒光時 1.57（= π/2）。</td><td data-l="時機">日光、熬夜燈（SCN），三餐、宵夜（肝臟）</td></tr>
+ <tr><td data-l="Gate"><b>R<sub>X</sub></b></td><td data-l="動作">繞 X 軸轉</td><td data-l="意思">只推、不走。被推的箭頭會往 ±Y 偏，也就是節律變弱。我們沒有單獨用它，它已經包含在 R(θ, φ) 裡。</td><td data-l="時機">（不單獨出現）</td></tr>
+ <tr><td data-l="Gate"><b>R<sub>XX</sub>、R<sub>ZZ</sub></b></td><td data-l="動作">同時作用在兩個 qubit</td><td data-l="意思"><b>兩個時鐘互相影響</b>：SCN 透過它帶肝臟，肝臟也會反過來拉 SCN 一點。它會產生糾纏，讓兩根箭頭各自變短。</td><td data-l="時機">每一步，強度 J = 0.01 h⁻¹</td></tr>
+ <tr><td data-l="Gate"><b>R<sub>Z</sub></b></td><td data-l="動作">繞 Z 軸轉</td><td data-l="意思">把箭頭轉出時鐘面，只在設定起始狀態時用。預設角度是 0，等於沒做。</td><td data-l="時機">一開始的初態準備</td></tr>
+ <tr><td data-l="Gate"><b>Restore</b>（虛線框）</td><td data-l="動作">以很小的機率清回 |0⟩，再轉到指定位置</td><td data-l="意思"><b>SCN 重新對時</b>：把 SCN 拉回「沒有光、沒有耦合時此刻應在」的位置。代表 SCN 內部我們沒模擬的機制。</td><td data-l="時機">每一步之後（Lindblad）</td></tr>
+ <tr><td data-l="Gate"><b>S†、H、AmpDamp、H、S</b></td><td data-l="動作">先換基底，讓箭頭往 +Y 縮，再換回來</td><td data-l="意思"><b>肝臟放鬆</b>：沒有人帶，肝臟的節律會慢慢淡掉。S†、H 只是座標轉換，真正的作用在中間的 AmpDamp。</td><td data-l="時機">每一步之後（Lindblad）</td></tr>
+ <tr><td data-l="Gate">ρ（點線）</td><td data-l="動作">存下當下的完整狀態</td><td data-l="意思">相當於拍一張照片，之後用來畫曲線。只有模擬器做得到，真正的 QPU 不行。</td><td data-l="時機">每 0.1 h 一次</td></tr></tbody></table>
+ <h3>一個例子：中午 12:30 吃午餐的那一步</h3>
+ <ol><li>SCN：R(θ, φ = 1.20)。時鐘往前走 3 分鐘，同時被日光往 X 推。</li>
+ <li>肝臟：R(θ, φ = 0.90)。時鐘往前走，同時被午餐往 X 推得更用力。</li>
+ <li>R<sub>XX</sub>、R<sub>ZZ</sub>：兩個時鐘交換一點資訊。</li>
+ <li>Restore 和肝臟放鬆：SCN 被輕輕拉回自己的節律，肝臟往「沒有節律」縮一點。</li></ol>
+ <p>一天 480 步，每一步都是這個結構，只有 θ、φ 依當下有沒有光、有沒有進食而改變。實際電路圖在 <a href="#des">2.8</a>。</p>`,
+ side:`<h4>最常被問的三件事</h4><ol><li><b>⟨Z⟩ 不是器官真的量得到的東西</b>，是模型規定的節律讀數。</li><li><b>箭頭變短不一定是壞事</b>：純 unitary 時變短是因為糾纏，整體仍是純態。</li><li><b>Qiskit 的順序是反的</b>：SCN 是 qubit 0，寫成 Pauli 字串時在最右邊，例如 SCN 的 Y 是 <code>IY</code>。</li></ol><h4>對照最上方的互動圖</h4><p>頁首的 Bloch 時鐘就是這張時鐘面在動，可以拖時間滑桿看箭頭轉。</p>`},
+{id:"rho",no:"2.1",title:"Density matrix 與 Bloch 向量",st:"done",
+ body:`<p><b>直觀：</b>|ψ⟩ 只能描述完全確定的量子態；有古典不確定，或只看大系統的一部分時，就需要 ρ。</p>
+ <div class="eq">$$\\rho=\\sum_n p_n|\\psi_n\\rangle\\langle\\psi_n|,\\qquad \\rho=\\rho^\\dagger,\\ \\rho\\succeq0,\\ \\operatorname{tr}\\rho=1,\\qquad \\langle A\\rangle=\\operatorname{tr}(\\rho A)$$</div>
+ <p>對角線是量測機率，非對角線是 coherence。$|+\\rangle$ 和「50/50 拋硬幣」量 Z 結果一樣，差別全在非對角線：</p>
+ <div class="eq">$$\\rho_{|+\\rangle}=\\tfrac12\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix},\\qquad \\rho_{\\text{硬幣}}=\\tfrac12\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}$$</div>
+ <p>專案裡 ρ 是 4×4，初態 $|00\\rangle$ 對應 $\\mathrm{diag}(1,0,0,0)$。看單一個時鐘就做 partial trace：</p>
+ <div class="eq">$$\\rho_1=\\operatorname{tr}_2\\rho=\\tfrac12(I+r_xX+r_yY+r_zZ),\\qquad s_i(t)=\\operatorname{tr}(\\rho Z_i)$$</div>
+ <p><b>重點：</b>整體是純態時，entanglement 仍會讓局部 Bloch 向量縮進球內。局部縮短不等於雜訊；要看完整系統的 purity $\\operatorname{tr}\\rho^2$ 是否仍為 1。</p>`,
+ side:`<h4>程式位置</h4><ul><li><code>simulator.py</code>：<code>save_density_matrix</code> 存下 ρ</li><li><code>partial_trace</code> 算出各 qubit 的 Bloch 向量</li></ul><h4>輸出檔</h4><p><code>states.npz</code> 存完整 ρ；<code>observables.csv</code> 存 X/Y/Z 與 purity。</p>`},
+{id:"ham",no:"2.2",title:"模型 Hamiltonian",st:"done",
+ body:`<p>時間單位小時，$\\hbar=1$：</p>
+ <div class="eq">$$H(t)=\\frac{\\omega_1}{2}Y_1+\\frac{\\omega_2}{2}Y_2+J_xX_1X_2+J_zZ_1Z_2+\\frac{b_1(t)}{2}X_1+\\frac{b_2(t)}{2}X_2$$</div>
+ <table class="stack"><thead><tr><th>項</th><th>物理角色</th><th>預設值</th></tr></thead><tbody>
+ <tr><td data-l="項">$\\tfrac{\\omega_1}{2}Y_1$</td><td data-l="物理角色">SCN 自由轉動</td><td data-l="預設值" class="n">T₁ = 24.5 h</td></tr>
+ <tr><td data-l="項">$\\tfrac{\\omega_2}{2}Y_2$</td><td data-l="物理角色">肝臟自由轉動</td><td data-l="預設值" class="n">T₂ = 25.2 h</td></tr>
+ <tr><td data-l="項">$J_xX_1X_2+J_zZ_1Z_2$</td><td data-l="物理角色">兩個時鐘的耦合</td><td data-l="預設值" class="n">0.01 h⁻¹</td></tr>
+ <tr><td data-l="項">$b_1=g_L\\ell(t)+A_Lf$</td><td data-l="物理角色">日光與夜間光，只打 SCN</td><td data-l="預設值" class="n">0.1、0.5 h⁻¹</td></tr>
+ <tr><td data-l="項">$b_2=A_Ff$</td><td data-l="物理角色">進食，只打肝臟</td><td data-l="預設值" class="n">0.5 h⁻¹</td></tr></tbody></table>
+ <p>$\\ell(t)$ 在 07:00–19:00 為 $\\sin^2(\\pi(h-7)/12)$，13:00 最強。時差：位移那天起改用 $\\ell(t-\\Delta)$。</p>`,
+ side:`<h4>狀態</h4><p>全部已實作：$H_0$ 在 <code>model.py</code>，驅動在 <code>schedule.py</code>。</p><h4>注意</h4><p>$g_L$、$A_L$、$A_F$ 與週期、耦合都是示範值，沒有用生理資料擬合，報告要明說。</p>`},
+{id:"unit",no:"2.3",title:"Unitary evolution",st:"done",
+ body:`<p><b>直觀：</b>封閉系統的演化是在 Hilbert space 裡旋轉，資訊不流失。由 Schrödinger 方程得：</p>
+ <div class="eq">$$\\frac{d\\rho}{dt}=-i[H,\\rho]\\quad\\Rightarrow\\quad \\rho(t)=U\\rho(0)U^\\dagger,\\qquad U=e^{-iHt}$$</div>
+ <p>左右各乘一次，是因為 $\\rho=|\\psi\\rangle\\langle\\psi|$：ket 乘 $U$，bra 乘 $U^\\dagger$。$H=\\tfrac{\\omega}{2}Y$ 時 $U=R_Y(\\omega t)$，從 $|0\\rangle$ 出發得 $\\langle Z\\rangle=\\cos\\omega t$，即最上方的互動圖。</p>
+ <p><b>和電路的關係：</b>每個 gate 都是 unitary，跑電路就是做 $U\\rho U^\\dagger$。$H$ 隨時間變時，切成小步，每步取中點的 $H$。</p>`,
+ side:`<h4>可用來檢查程式</h4><p>Unitary 保持 ρ 的特徵值，global purity 永遠是 1；測試檢查誤差 &lt; 10⁻¹¹。</p>`},
+{id:"lind",no:"2.4",title:"Lindblad master equation",st:"done",
+ body:`<p><b>直觀：</b>系統加環境仍是 unitary，但只看系統就不是了。在環境沒有記憶的近似下：</p>
+ <div class="eq">$$\\frac{d\\rho}{dt}=\\underbrace{-i[H,\\rho]}_{\\text{unitary}}+\\sum_k\\Big(\\underbrace{L_k\\rho L_k^\\dagger}_{\\text{jump}}-\\underbrace{\\tfrac12\\{L_k^\\dagger L_k,\\rho\\}}_{\\text{保持 tr}\\rho=1}\\Big)$$</div>
+ <table class="stack"><thead><tr><th>Jump operator</th><th>意義</th><th>Bloch 向量</th></tr></thead><tbody>
+ <tr><td data-l="Jump operator">$\\sqrt{\\gamma_-}\\,|0\\rangle\\langle1|$</td><td data-l="意義">amplitude damping</td><td data-l="Bloch 向量">往北極收</td></tr>
+ <tr><td data-l="Jump operator">$\\sqrt{\\gamma_\\phi/2}\\,Z$</td><td data-l="意義">dephasing</td><td data-l="Bloch 向量">往 Z 軸收</td></tr></tbody></table>
+ <p><b>為什麼要它：</b>純 unitary 模型裡，每天光照的效果不斷疊加，沒有回正機制，峰值間隔變成 29.8、27.2 h，看起來像嚴重 delay。Unitary 保持態之間的距離，所以沒有 attractor。</p>
+ <p><b>我們用的兩個通道：</b>SCN 以機率 p 重新對時到自己的節律（代表 SCN 內部沒模擬的機制）；肝臟往「沒有節律」放鬆，只能靠 SCN 和進食帶著走。電路見 2.5b 與 2.8。</p>`,
+ side:`<h4>狀態</h4><ul><li>理論：已寫</li><li>程式：<code>physics/dissipation.py</code></li><li>Kraus 參數換算：已和 <code>expm</code> 比對，差 ≤ 10⁻¹⁵</li></ul><h4>排程 JSON</h4><p><code>"dissipation": {"scn_restore_per_h": κ, "liver_relax_per_h": γ}</code>，不寫就是純 unitary。</p>`},
+{id:"circ",no:"2.5",title:"把演化編譯成 gate",st:"done",
+ body:`<p>Qiskit 的旋轉 gate：$R_P(\\theta)=e^{-i\\theta P/2}$。把 $H$ 拆成局部項 $H_A$ 與耦合項 $H_B$，兩者不 commute，所以用二階 Strang 分解：</p>
+ <div class="eq">$$e^{-iH\\delta t}=e^{-iH_A\\delta t/2}\\,e^{-iH_B\\delta t}\\,e^{-iH_A\\delta t/2}+O(\\delta t^3)$$</div>
+ ${stepSym}
+ <p>總時間固定時全域誤差是 $O(\\delta t^2)$。比對指數得到角度：$R_Y(\\omega_i\\delta t/2)$、$R_{XX}(2J_x\\delta t)$、$R_{ZZ}(2J_z\\delta t)$。</p>
+ ${first3}
+ <p><b>Qubit 順序：</b>Qiskit 是 little-endian，基底寫成 $|q_2q_1\\rangle$，SCN 的 $Y_1$ 標籤是 <code>IY</code>。</p>`,
+ side:`<h4>圖怎麼讀</h4><ul><li>實心點：導線起點與雙 qubit gate 的接點</li><li>點線與 ρ：模擬器存下 density matrix 的位置，只有模擬器能做到</li><li>虛線：只為分隔每一步</li></ul><h4>完整電路</h4><table><tbody><tr><td>步數</td><td class="n" style="text-align:right">960</td></tr><tr><td>ρ 快照</td><td class="n" style="text-align:right">481</td></tr><tr><td>深度</td><td class="n" style="text-align:right">3842</td></tr></tbody></table>`},
+{id:"map",no:"2.5b",title:"每條算式對應的電路",st:"part",
+ body:`<p>把 Hamiltonian 的每一項拆開，各自配上它變成的 gate。每張電路都可以複製成 TikZ，貼進報告（需要 <code>\\usepackage{tikz}</code>）。</p>${termHTML}`,
+ side:`<h4>通用規則</h4><p>任何一項 $\\tfrac{c}{2}P$ 演化 $\\delta t$，都是 $e^{-i\\frac{c}{2}P\\delta t}=R_P(c\\,\\delta t)$：係數乘上時間，就是 gate 的角度。</p><h4>狀態</h4><p>9 項已實作；shots 量測尚未完成。</p>`},
+{id:"meas",no:"2.6",title:"模擬後端與量測",st:"part",
+ body:`<ol><li><b>精確 density matrix：</b>Aer 直接存 ρ，沒有抽樣誤差。目前全部結果都用這個。</li>
+ <li><b>有限 shots：</b>量 $N_s$ 次得 $\\hat s=(N_0-N_1)/N_s$，標準誤 $\\sqrt{(1-s^2)/N_s}$。<span class="nd">尚未完成</span></li>
+ <li><b>雜訊模型或 IBM QPU：</b>電路要先轉成硬體原生 gate。<span class="nd">尚未完成</span></li></ol>
+ ${hwFig}
+ <p><b>QPU 的取捨：</b>完整 48 h 模擬約需 4 × 960 ≈ 3840 個 ECR。雙 qubit gate 錯誤率約 10⁻³ 量級，訊號會被洗掉，上 QPU 只能跑幾步到十幾步。步數多 Trotter 誤差小，但電路深、硬體誤差大，這個取捨本身就能寫成結果。</p>`,
+ side:`<h4>一步的硬體成本</h4><table><tbody><tr><td>深度</td><td class="n" style="text-align:right">21</td></tr><tr><td>RZ</td><td class="n" style="text-align:right">15</td></tr><tr><td>√X</td><td class="n" style="text-align:right">11</td></tr><tr><td>ECR</td><td class="n" style="text-align:right">4</td></tr></tbody></table><p class="muted">Qiskit <code>transpile</code>，optimization_level=1</p>`},
+{id:"ana",no:"2.7",title:"節律分析",st:"done",
+ body:`<p>從每 0.1 h 一點的 $s_1(t)$、$s_2(t)$ 逐週期計算：</p>
+ <ul><li><b>週期：</b>相鄰峰值的間隔（峰值時間用三點拋物線內插）</li><li><b>振幅：</b>一個週期內（最大 − 最小）/ 2</li><li><b>內部相位差：</b>$d_n=t_{2,n}-t_{1,n}$，正值代表肝臟較晚</li><li><b>擾動造成的相位移：</b>$\\Delta t_i=t_{i,\\text{control}}-t_{i,\\text{perturbed}}$，正值代表提前</li></ul>
+ <p>每個擾動組都和配對控制組比：同參數、同初態、同時間窗，只差介入。振幅太小或一週期多峰時，標記為無法判定。</p>`,
+ side:`<h4>狀態</h4><p>已實作：<code>analysis/analyze.py</code>，用 <code>scipy.signal.find_peaks</code>（突出度 ≥ 0.1、間隔 ≥ 12 h）。輸出 <code>analysis/cycles.csv</code> 與圖。</p><h4>指令</h4><p><code>python -m qc_clock.analysis.analyze --input outputs/X --control outputs/對照組</code></p>`},
+{id:"des",no:"2.8",title:"實驗設計：每組一週",st:"part",
+ body:`<p><b>想問的問題：</b>熬夜、吃宵夜的一週，SCN 和肝臟的節律會怎麼變？回到正常作息後，多久恢復？</p>
+ <h3>三組，每組都只看一週</h3>
+ <p>時間是控制變因：每組都只觀察剛好 7 天。每組前面都先過同一個「正常一週」當暖身，因為模擬剛開始的幾天是暫態（例如肝臟第一圈是 29.99 h），從 |00⟩ 直接開始會把暫態和處理效果混在一起。</p>
+ <table class="stack"><thead><tr><th>組別</th><th>第 1 週</th><th>第 2 週</th><th>第 3 週</th><th>觀察哪一週</th></tr></thead><tbody>
+ <tr><td data-l="組別"><b>對照週</b></td><td data-l="第 1 週">正常</td><td data-l="第 2 週"><b>正常</b></td><td data-l="第 3 週">正常</td><td data-l="觀察">第 2、3 週當對照</td></tr>
+ <tr><td data-l="組別"><b>熬夜週</b></td><td data-l="第 1 週">正常</td><td data-l="第 2 週"><b>熬夜＋宵夜</b></td><td data-l="第 3 週">—</td><td data-l="觀察">第 2 週，和對照組第 2 週比</td></tr>
+ <tr><td data-l="組別"><b>熬夜後一週</b></td><td data-l="第 1 週">正常</td><td data-l="第 2 週">熬夜＋宵夜</td><td data-l="第 3 週"><b>正常</b></td><td data-l="觀察">第 3 週，和對照組第 3 週比</td></tr></tbody></table>
+ <table class="stack"><thead><tr><th>一天的內容</th><th>正常</th><th>熬夜＋宵夜</th></tr></thead><tbody>
+ <tr><td data-l="時段">07:00–19:00 日光</td><td data-l="正常">有</td><td data-l="熬夜＋宵夜">有</td></tr>
+ <tr><td data-l="時段">07:00、12:00、18:00 三餐，各 1 h</td><td data-l="正常">有</td><td data-l="熬夜＋宵夜">有</td></tr>
+ <tr><td data-l="時段">22:00–02:00 開燈熬夜</td><td data-l="正常">—</td><td data-l="熬夜＋宵夜"><b>有</b></td></tr>
+ <tr><td data-l="時段">23:00–24:00 宵夜</td><td data-l="正常">—</td><td data-l="熬夜＋宵夜"><b>有</b></td></tr></tbody></table>
+ <p>模擬是確定性的，所以三組只要跑兩次 21 天：對照組（正常×3）和熬夜組（正常 → 熬夜 → 正常）。熬夜組的第 1 週和對照組完全相同，第 2 週就是熬夜週，第 3 週就是熬夜後一週。</p>
+ <p class="note">強度是示範值，未經擬合：日光最強 0.1、熬夜燈光 0.05（約日光一半）、每餐 0.2，單位 h⁻¹。SCN 回正 κ 和肝臟放鬆 γ 都是 0.05 h⁻¹，耦合 J = 0.01 h⁻¹。排程檔：<code>schedules/three_weeks_control.json</code>、<code>schedules/three_weeks_latenight.json</code>。</p>
+
+ <h3>每個現實事件在電路裡是什麼</h3>
+ <p>電路每 3 分鐘接一小段，結構永遠一樣，現實事件只改變某些 gate 的角度。下面每張圖都是該時刻真正送進 Qiskit 的那一步，角度是實際數字。</p>
+ ${eventHTML}
+ <div class="term"><h3>身體內部一直在做的事<span class="st done">每一步都有</span></h3>
+ <p>上面每張圖虛線右邊的部分。它們不是 gate，而是「有機率發生」的通道（虛線框），代表我們沒有模擬的身體機制。</p>
+ ${restoreFig}
+ ${liverFig}
+ <p class="bio"><b>現實對應：</b>SCN 有自己的機制，被打亂後會回到原本的節律；肝臟沒有，靠 SCN 和進食帶著走。</p></div>
+
+ <h3 id="weeks-result">結果</h3>
+ <div class="shot"><img src="img/weeks_timeline.png" alt="對照組與熬夜組三週的 SCN 與肝臟 Z 期望值，黃色是光照，綠色是進食" loading="lazy"></div>
+ <figcaption>上：對照組；下：熬夜組（第 2 週熬夜＋宵夜）。藍色 SCN、橘色肝臟；下緣黃色是照在 SCN 的光，上緣綠色是進食。粗線是週與週的分界。</figcaption>
+ <div class="shot"><img src="img/weeks_cycles.png" alt="每個週期的 SCN 週期、SCN 振幅、肝臟振幅與肝臟落後時間" loading="lazy"></div>
+ <figcaption>每一點是一個週期（用 ⟨Z⟩ 的峰值切）。灰色對照組、藍色熬夜組；兩條直線是第 7、14 天。</figcaption>
+ <table class="stack"><thead><tr><th>每組那一週的平均</th><th>SCN 週期</th><th>SCN 振幅</th><th>肝臟週期</th><th>肝臟振幅</th><th>肝臟落後 SCN</th><th>SCN 相對對照</th></tr></thead><tbody>
+ <tr><td data-l="組別">對照週（第 2 週）</td><td data-l="SCN 週期" class="n">24.51 h</td><td data-l="SCN 振幅" class="n">0.80</td><td data-l="肝臟週期" class="n">24.08 h</td><td data-l="肝臟振幅" class="n">0.667</td><td data-l="肝臟落後" class="n">7.76 h</td><td data-l="SCN 相對對照" class="n">—</td></tr>
+ <tr><td data-l="組別"><b>熬夜週</b>（第 2 週）</td><td data-l="SCN 週期" class="n">24.50 h</td><td data-l="SCN 振幅" class="n">0.82</td><td data-l="肝臟週期" class="n">24.07 h</td><td data-l="肝臟振幅" class="n"><b>0.580</b></td><td data-l="肝臟落後" class="n">8.04 h</td><td data-l="SCN 相對對照" class="n">提早 0.30 h</td></tr>
+ <tr><td data-l="組別">對照週（第 3 週）</td><td data-l="SCN 週期" class="n">24.47 h</td><td data-l="SCN 振幅" class="n">0.93</td><td data-l="肝臟週期" class="n">24.33 h</td><td data-l="肝臟振幅" class="n">0.672</td><td data-l="肝臟落後" class="n">5.80 h</td><td data-l="SCN 相對對照" class="n">—</td></tr>
+ <tr><td data-l="組別"><b>熬夜後一週</b>（第 3 週）</td><td data-l="SCN 週期" class="n">24.50 h</td><td data-l="SCN 振幅" class="n">0.93</td><td data-l="肝臟週期" class="n">24.33 h</td><td data-l="肝臟振幅" class="n">0.673</td><td data-l="肝臟落後" class="n">5.81 h</td><td data-l="SCN 相對對照" class="n">提早 0.02 h</td></tr></tbody></table>
+ <table class="stack"><thead><tr><th>回到正常作息後</th><th>肝臟振幅（對照 → 熬夜組）</th><th>SCN 峰值相對對照</th></tr></thead><tbody>
+ <tr><td data-l="時間">熬夜週最後一圈</td><td data-l="肝臟振幅" class="n">0.686 → 0.595</td><td data-l="SCN" class="n">提早 0.29 h</td></tr>
+ <tr><td data-l="時間">恢復第 1 天</td><td data-l="肝臟振幅" class="n">0.685 → 0.671</td><td data-l="SCN" class="n">提早 0.15 h</td></tr>
+ <tr><td data-l="時間">恢復第 2 天</td><td data-l="肝臟振幅" class="n">0.682 → 0.687</td><td data-l="SCN" class="n">提早 0.02 h</td></tr>
+ <tr><td data-l="時間">恢復第 3 天以後</td><td data-l="肝臟振幅" class="n">差 &lt; 0.01</td><td data-l="SCN" class="n">差 &lt; 0.01 h</td></tr></tbody></table>
+ <p class="note">週期依峰值落在哪一週歸類，週平均取該週所有週期。</p>
+ <h3>怎麼讀</h3>
+ <ol><li><b>熬夜週：宵夜讓肝臟節律變平約 13%（0.667 → 0.580），但沒有讓它移動。</b>肝臟每天已經被三餐固定，多一頓宵夜沒有把它拉走。</li>
+ <li><b>熬夜週：燈光讓 SCN 提早約 0.3 h。</b>SCN 的回正機制把它拉回自己的節律，所以影響很小。</li>
+ <li><b>熬夜後一週：兩天內幾乎完全恢復。</b>肝臟振幅第 1 天就回到 0.671，第 2 天和對照組一樣；SCN 的位移 0.29 → 0.15 → 0.02 h。整週平均和對照組只差 0.001–0.03。恢復快，是因為 κ、γ = 0.05 h⁻¹ 代表約 20 h 就忘掉一大半過去的擾動。</li>
+ <li><b>兩組都有的現象：肝臟落後 SCN 的時間一直在變（第 2 週 9.8 → 6.4 h，第 3 週約 5.8 h）。</b>肝臟被三餐帶向 24 h，SCN 卻照自己的 24.5 h 走，兩者慢慢錯開。這是 SCN 回正方式（選項 1）的代價，報告要誠實寫出來。</li></ol>
+ <p class="todo"><span class="nd">尚未完成</span>可以再試：把 κ、γ 調小，看恢復要幾天；或把宵夜換到別的時間。</p>`,
+ side:`<h4>原則</h4><p>一次只改一個因素、每組觀察時間一樣長，其他和對照組相同，才能把差異歸因到那個因素。</p>
+ <h4>重現</h4><p><code>cd Experiment</code></p><p><code>python -m qc_clock.sim.run_schedule --config configs/baseline.toml --schedule schedules/three_weeks_latenight.json --output outputs/three_weeks_latenight</code>（對照組同理）</p><p><code>python -m qc_clock.analysis.analyze --input outputs/three_weeks_latenight --control outputs/three_weeks_control</code></p><p><code>python -m qc_clock.plots.compare --output outputs/compare_weeks --run outputs/three_weeks_control 對照 --run outputs/three_weeks_latenight 熬夜</code></p><p>每週平均在 <code>outputs/compare_weeks/weekly.csv</code>。</p>
+ <h4>其他排程</h4><p>時差、單次熬夜、單次宵夜等舊情境還在 <code>Experiment/schedules/</code>，可以從排程編輯器載入。</p>`},
+{id:"day",no:"2.8b",title:"自然情況與排程編輯器",st:"part",
+ body:`<p>每一種自然情況只決定兩個時間函數：打在 SCN 的 $b_1(t)$ 和打在肝臟的 $b_2(t)$。電路每一步的結構都一樣，只有 gate 角度隨時間改變；一天是 480 步，多天就接起來。下方編輯器把這件事變成積木：選一天要「日光」還是「恆暗」、要不要時區位移，再加上熬夜光或宵夜，排好之後匯出 JSON，回 Qiskit 執行。</p>
+ <p>程式端：<code>physics/schedule.py</code> 讀排程、組電路，<code>sim/run_schedule.py</code> 執行並存檔，<code>analysis/analyze.py</code> 算每個週期的數字。編輯器可設定 Lindblad 的 κ、γ；設為 0 就是純 unitary。</p>`,
+ side:`<h4>流程</h4><ol><li>在編輯器排好幾天</li><li>複製 JSON，存成 <code>Experiment/schedules/檔名.json</code></li><li>執行編輯器底部的指令</li><li>看 <code>figures/schedule.png</code> 與 <code>analysis/cycles.csv</code></li></ol>`},
+{id:"val",no:"2.9",title:"程式驗證",st:"done",
+ body:`<p>2026-12-20 在 macOS 執行 <code>pytest</code>，<b>28 個測試全部通過</b>（Python 3.11.7、qiskit 2.6.3、qiskit-aer 0.18.4）。</p>
+ <ol><li>無耦合時 $s_i=\\cos\\omega_it$、$r_{i,x}=\\sin\\omega_it$，誤差 &lt; 10⁻¹¹；確認 qubit 順序。</li>
+ <li>無耦合時只改肝臟初態，SCN 軌跡不變。</li>
+ <li>有耦合時與 <code>expm</code> 精確解比對；δt 減半誤差比 3.8–4.2。</li>
+ <li>ρ 合法性與 global purity = 1。</li>
+ <li><b>排程：</b>完全不加驅動的排程與 baseline 的 ρ 一致到 10⁻¹⁰。</li>
+ <li><b>排程：</b>J = 0 時對肝臟加固定進食驅動，結果與精確解一致，SCN 完全不受影響。</li>
+ <li><b>排程：</b>有光照、夜間光脈衝與耦合時，和細步長參考解比對，誤差比落在 3–5（二階）。</li>
+ <li>排程格式錯誤、事件跨午夜、時間不在步長格點上時，程式會拒絕。</li>
+ <li><b>Lindblad：</b>衰減率為 0 時不加任何 gate；肝臟通道與 <code>expm</code> 精確解差 &lt; 10⁻¹⁰；SCN 重新對時通道作用在隨機雙 qubit 態上符合公式；沒有光時 SCN 的自由軌跡不受影響。</li>
+ <li><b>分析：</b>已知 cos 訊號的峰值、週期、振幅可以正確找回；小波動不會被當成峰值。</li></ol>`,
+ side:`<h4>程式位置</h4><p><code>tests/test_baseline.py</code>（7）、<code>test_schedule.py</code>（10）、<code>test_dissipation.py</code>（8）、<code>test_analyze.py</code>（3）</p>`},
+{id:"res",no:"3",title:"Results and Analysis",st:"part",
+ body:`<p>寫法：先放圖，寫出數字，再解釋意義。</p>
+ <h3><span class="nd">尚未完成</span>3.1 驗證</h3>
+ <p>測試已確認二階收斂，但還沒畫 Trotter 誤差對 δt 的 log–log 圖。</p>
+ <h3>3.2 Baseline：恆暗、有耦合 <span class="st done">已有結果</span></h3>
+ <p>來源：<code>outputs/baseline_001</code>，48 h，960 步，J = 0.01 h⁻¹，初態 $|00\\rangle$。</p>
+ <div class="shot"><img src="img/baseline_observables.png" alt="baseline 的 X、Y、Z 期望值與局部 purity" loading="lazy"></div>
+ <figcaption>左上 ⟨X⟩、右上 ⟨Y⟩、左下 ⟨Z⟩、右下 purity；藍色 SCN，橘色肝臟。</figcaption>
+ <table class="stack"><thead><tr><th>觀察</th><th>數字</th><th>物理解釋</th></tr></thead><tbody>
+ <tr><td data-l="觀察">第一個 ⟨Z⟩ 峰值</td><td data-l="數字" class="n">24.3 h、25.1 h</td><td data-l="物理解釋">接近各自的週期 24.5、25.2 h，已差 0.8 h；48 h 內各只有一個峰，還不能估週期。</td></tr>
+ <tr><td data-l="觀察">振幅變小</td><td data-l="數字" class="n">谷底 −0.97 → −0.75</td><td data-l="物理解釋">局部 Bloch 向量縮進球內。</td></tr>
+ <tr><td data-l="觀察">⟨Y⟩ 出現</td><td data-l="數字" class="n">±0.118</td><td data-l="物理解釋">耦合把向量推出 X–Z 平面，兩者正負相反。</td></tr>
+ <tr><td data-l="觀察">局部 purity</td><td data-l="數字" class="n">0.675</td><td data-l="物理解釋">完整系統 purity 一直是 1，所以這是耦合產生的 entanglement，不是雜訊。</td></tr></tbody></table>
+ <p class="bio"><b>生物解讀要小心：</b>振幅變小來自 entanglement，不能直接說成「生理節律減弱」。</p>
+ <h3>3.3 加入 Lindblad 前後 <span class="st done">已有結果</span></h3>
+ <div class="shot"><img src="img/lindblad_compare.png" alt="四組 Z 期望值：無 Lindblad、恆暗、正常光照、時差" loading="lazy"></div>
+ <figcaption>由上到下：無 Lindblad 的正常光照；有 Lindblad 的恆暗、正常光照、第 3 天起光照延後 6 h。κ = γ = 0.05 h⁻¹，J = 0.01 h⁻¹。</figcaption>
+ <div class="shot"><img src="img/lindblad_cycles.png" alt="每週期的 SCN 週期、肝臟週期、SCN 振幅與肝臟落後時間" loading="lazy"></div>
+ <table class="stack"><thead><tr><th>情境</th><th>SCN 週期</th><th>SCN 振幅</th><th>肝臟週期</th><th>肝臟落後 SCN</th></tr></thead><tbody>
+ <tr><td data-l="情境">無 Lindblad，正常光</td><td data-l="SCN 週期" class="n">29.8 → 27.2 → 23.7 h</td><td data-l="SCN 振幅" class="n">0.63–0.88 亂跳</td><td data-l="肝臟週期" class="n">25.3–33.3 h</td><td data-l="肝臟落後" class="n">沒有固定關係</td></tr>
+ <tr><td data-l="情境">Lindblad，恆暗</td><td data-l="SCN 週期" class="n">24.50 h</td><td data-l="SCN 振幅" class="n">0.94 → 0.91</td><td data-l="肝臟週期" class="n">27.7 → 24.6 h</td><td data-l="肝臟落後" class="n">1.8 → 7.0 h</td></tr>
+ <tr><td data-l="情境">Lindblad，正常光</td><td data-l="SCN 週期" class="n">24.55 h</td><td data-l="SCN 振幅" class="n">0.85 → 0.70</td><td data-l="肝臟週期" class="n">27.6 → 24.7 h</td><td data-l="肝臟落後" class="n">1.7 → 6.8 h</td></tr>
+ <tr><td data-l="情境">Lindblad，時差 +6 h</td><td data-l="SCN 週期" class="n">23.8 → 24.5 h</td><td data-l="SCN 振幅" class="n">約 0.88</td><td data-l="肝臟週期" class="n">27.6 → 24.5 h</td><td data-l="肝臟落後" class="n">1.7 → 7.3 h</td></tr></tbody></table>
+ <p>時差組相對對照組，SCN 峰值提早 0.71、0.92、1.05、1.14 h，肝臟提早 0.12、0.36、0.55、0.70 h：越移越慢，5 天後離 6 h 還很遠。SCN 的回正把相位拉回自己的 24.5 h。</p>
+ <p class="todo"><span class="nd">尚未解釋</span>光照延後，峰值反而提早；需要相位反應分析。熬夜週與熬夜後一週的結果在 <a href="#weeks-result">2.8</a>。</p>
+ <h3><span class="nd">尚未完成</span>3.4 量測與硬體</h3>
+ <p>要放：shots 估計 vs 精確值；誤差對 $N_s$ 是否 ∝ $1/\\sqrt{N_s}$；若上 QPU，與無雜訊結果的比較。</p>`,
+ side:`<h4>重現</h4><p><code>python -m qc_clock.sim.run_schedule --config configs/baseline.toml --schedule schedules/lindblad_jetlag_delay6.json --output outputs/lindblad_jetlag_delay6</code></p><p><code>python -m qc_clock.analysis.analyze --input outputs/lindblad_jetlag_delay6 --control outputs/lindblad_normal_7days</code></p>`},
+{id:"disc",no:"4",title:"Discussion and Conclusion",st:"part",
+ body:`<h3>已寫好的限制</h3><ul><li>這是類比：qubit、XX+ZZ 耦合、驅動作用在 X 軸，都是建模選擇；參數沒擬合。</li><li>Unitary 模型沒有 attractor；加入 Lindblad 後 SCN 會回正，但相位也被拉回 24.5 h，所以不會完全被 24 h 光或時差牽引。單一 qubit 做不到「只回正振幅、相位自由」。</li><li>$s_i$ 不是可量測的生理量。</li><li>Trotter 有步長誤差，硬體還有 gate 與 readout 雜訊。</li></ul>
+ <p class="todo">缺：逐一回答第 1 章的三個研究問題、三到四句結論、依實際完成內容修改未來工作。</p>`,
+ side:`<h4>評分重點</h4><p>分析是否有邏輯、結果是否解釋清楚。每個結論都指回一張圖。</p>`},
+{id:"ref",no:"參考",title:"References 與 AI 使用聲明",st:"part",
+ body:`<p>已列 14 筆：Nielsen &amp; Chuang、Lloyd 1996、Trotter 1959、Suzuki 1976、Lindblad 1976、GKS 1976、Breuer &amp; Petruccione、Mohawk 2012、Damiola 2000、Stokkan 2001、Jewett 1999、Qiskit 論文與文件，以及組內 GitHub（待補網址）。</p>
+ <p><b>AI Use Disclosure 是必填。</b>報告裡有範本，請改寫成自己的話，並補上其他用過的工具。</p>`,
+ side:`<h4>個人報告</h4><p>每個人交自己的版本，文字用自己的話重寫。</p>`}
+];
+const SW = {done:"已完成", part:"部分完成", none:"尚未開始"};
+el("toc").innerHTML = CH.map(c => `<li><span class="no">${esc(c.no)}</span><a href="#${c.id}">${esc(c.title)}</a><span class="st ${c.st}">${SW[c.st]}</span></li>`).join("");
+el("nav").innerHTML = CH.map(c => `<a href="#${c.id}">${esc(c.no)} ${esc(c.title)}</a>`).join("") + `<a href="#editor">排程編輯器</a><a href="#next">下一步</a>`;
+el("main").innerHTML = CH.map(c => `
+<section class="band ch" id="${c.id}"><div class="wrap">
+  <div class="ch-head"><h2>${esc(c.no)}　${esc(c.title)}</h2><span class="st ${c.st}">${SW[c.st]}</span></div>
+  <div class="cols"><div>${c.body}</div><aside>${c.side}</aside></div>
+  ${c.id === "day" ? `<div id="editor-slot"></div>` : ""}
+</div></section>`).join("");
+
+/* ============ schedule editor ============ */
+el("editor-slot").outerHTML = `<div id="editor" style="margin-top:28px;border-top:1px solid var(--border);padding-top:22px">
+ <h3 style="margin-top:0">排程編輯器</h3>
+ <div class="row" id="presets" role="group" aria-label="預設情境"></div>
+ <p class="note" id="presetNote" style="margin-top:8px"></p>
+ <div class="ed" style="margin-top:14px">
+  <div>
+   <ul class="lib">
+    <li><b>日光一天</b><span>07:00–19:00 的光照 b₁ = g_L ℓ(t) 打在 SCN，q₀ 用 R gate。</span></li>
+    <li><b>恆暗一天</b><span>沒有光，q₀ 退化成 R<sub>Y</sub>，就是 baseline 電路。</span></li>
+    <li><b>時區位移</b><span>這一天的光照窗往後（＋）或往前（−）移幾小時；連續幾天都設 ＋6 就是向西飛的時差。</span></li>
+    <li><b>熬夜光</b><span>指定時段 b₁ 再加 A_L，打在 SCN。</span></li>
+    <li><b>進食</b><span>指定時段 b₂ = A_F，打在肝臟；三餐、宵夜都用它。</span></li>
+    <li><b>Lindblad</b><span>κ：SCN 重新對時的速率；γ：肝臟放鬆的速率。0 代表純 unitary。</span></li>
+   </ul>
+   <div id="days"></div>
+   <div class="row"><button type="button" data-act="addDay" data-light="day">＋ 日光一天</button><button type="button" data-act="addDay" data-light="dark">＋ 恆暗一天</button></div>
+   <div class="panel" style="margin-top:16px">
+    <div class="row">
+     <label class="f">日光強度 g_L（h⁻¹）<input type="number" id="gL" step="0.05" min="0" data-g="g_light_per_h"></label>
+     <label class="f">熬夜光 A_L（h⁻¹）<input type="number" id="aL" step="0.05" min="0" data-g="a_late_light_per_h"></label>
+     <label class="f">進食 A_F（h⁻¹）<input type="number" id="aF" step="0.05" min="0" data-g="a_meal_per_h"></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+     <label class="f">SCN 回正 κ（h⁻¹）<input type="number" id="kap" step="0.01" min="0" data-ds="scn_restore_per_h"></label>
+     <label class="f">肝臟放鬆 γ（h⁻¹）<input type="number" id="gam" step="0.01" min="0" data-ds="liver_relax_per_h"></label>
+    </div>
+    <p class="note" style="margin:8px 0 0">強度是示範值。模型參數固定為 T₁ = 24.5 h、T₂ = 25.2 h、J = 0.01 h⁻¹、δt = 0.05 h，需和 <code>configs/baseline.toml</code> 一致。</p>
+   </div>
+  </div>
+  <div>
+   <div class="fig" id="tl"><svg id="tls" role="img" aria-label="整段排程的驅動時間軸，點一下可選時刻"></svg></div>
+   <label class="f" style="margin-top:6px">檢視時刻 <output id="ocur"></output><input type="range" id="cur" min="0" step="0.25" value="13"></label>
+   <div class="stats" id="stats"></div>
+   <h3 style="margin-top:10px">這一刻的一步電路</h3>
+   <div id="nowCirc"></div>
+   <p class="note" id="nowNote"></p>
+  </div>
+ </div>
+ <div class="ed" style="margin-top:12px">
+  <div>
+   <h3 style="margin-top:0">匯出到 Qiskit</h3>
+   <div class="row"><label class="f">排程名稱<input type="text" id="sname" maxlength="60"></label><label class="f">檔名<input type="text" id="fname" maxlength="40"></label></div>
+   <div class="row" style="margin-top:10px"><button type="button" class="pri" data-act="copyJson">複製 JSON</button><button type="button" data-act="copyCmd">複製執行指令</button><span class="copied" id="copyMsg" aria-live="polite"></span></div>
+   <p class="err" id="errs"></p>
+   <pre id="cmd"></pre>
+   <h3>匯入</h3>
+   <textarea id="imp" aria-label="貼上排程 JSON"></textarea>
+   <div class="row" style="margin-top:8px"><button type="button" data-act="import">載入 JSON</button><span class="err" id="impMsg"></span></div>
+  </div>
+  <div><pre id="json" style="max-height:560px"></pre></div>
+ </div>
+</div>`;
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const l0 = t => { const h = ((t % 24) + 24) % 24; return h >= 7 && h < 19 ? Math.sin(Math.PI*(h-7)/12)**2 : 0; };
+const D0 = {g_light_per_h:0.1, a_late_light_per_h:0.5, a_meal_per_h:0.5};
+const DS0 = {scn_restore_per_h:0, liver_relax_per_h:0}, DS1 = {scn_restore_per_h:KAPPA, liver_relax_per_h:GAMMA};
+const D2 = {g_light_per_h:SC.g, a_late_light_per_h:SC.aL, a_meal_per_h:SC.aF};
+const MEALS = [7, 12, 18].map(h => ({type:"meal", start_h:h, duration_h:1}));
+const NIGHT = [{type:"late_light", start_h:0, duration_h:2}, {type:"late_light", start_h:22, duration_h:2}, {type:"meal", start_h:23, duration_h:1}];
+const day = (o = {}) => ({light:"day", shift_h:0, repeat:1, events:[], ...o});
+const LATE = {type:"late_light", start_h:23, duration_h:1}, MEAL = {type:"meal", start_h:23, duration_h:1};
+const PRESETS = {
+ three_weeks_control:{name:"對照：三週正常作息", drive:D2, diss:DS1, days:[day({repeat:21, events:clone(MEALS)})], note:"三週都是日光加三餐，有 Lindblad。它的第 2、3 週分別是熬夜週、熬夜後一週的對照（見 2.8）。"},
+ three_weeks_latenight:{name:"正常 → 熬夜＋宵夜 → 恢復", drive:D2, diss:DS1, days:[day({repeat:7, events:clone(MEALS)}), day({repeat:7, events:[...clone(MEALS), ...clone(NIGHT)]}), day({repeat:7, events:clone(MEALS)})], note:"第 1 週暖身、第 2 週每晚 22:00–02:00 開燈並在 23:00 吃宵夜、第 3 週恢復正常（見 2.8）。"},
+ dark_3days:{name:"恆暗 3 天", days:[day({light:"dark", repeat:3})], note:"全暗環境，時鐘按自己的週期走（free-running）。只有 H₀，和 baseline 相同。看相位慢慢分開與 entanglement。"},
+ normal_5days:{name:"正常日光 5 天", days:[day({repeat:5})], note:"每天日光重設 SCN，肝臟靠耦合跟上。這是其他情境的配對控制組；看 SCN 是否被拉到 24 h、相位差 dₙ 是否穩定。"},
+ jetlag_delay6:{name:"時差：延後 6 h", days:[day({repeat:2}), day({shift_h:6, repeat:5})], note:"向西飛：第 3 天起日出比身體預期晚 6 h。看 SCN 先動、肝臟後跟嗎？幾天後相位差回到控制組 1 h 以內？"},
+ jetlag_advance6:{name:"時差：提前 6 h", days:[day({repeat:2}), day({shift_h:-6, repeat:5})], note:"向東飛：天亮得比預期早。和延後比較，模型的反應是否也不對稱。"},
+ late_light:{name:"熬夜光照", days:[day({repeat:2}), day({events:[{...LATE}]}), day({repeat:4})], note:"第 3 天 23:00 開燈 1 h。前半夜的光通常讓時鐘延後；看 SCN 峰值相對控制組移了多少，肝臟是否間接受影響。"},
+ late_meal:{name:"宵夜進食", days:[day({repeat:2}), day({events:[{...MEAL}]}), day({repeat:4})], note:"第 3 天 23:00 吃宵夜，只打在肝臟。看肝臟相位移多大；SCN 只能透過耦合被影響。"},
+ jetlag_meal:{name:"時差＋宵夜", days:[day({repeat:2}), day({shift_h:6, events:[{...MEAL}]}), day({shift_h:6, repeat:4})], note:"出國第一晚又吃宵夜。兩種擾動疊加，內部失同步加重還是減輕？最後才做。"}
+};
+const KEY = "qcclock.schedule.v1";
+const fromPreset = k => ({key:k, dirty:false, name:PRESETS[k].name, file:k, drive:{...(PRESETS[k].drive || D0)}, diss:{...(PRESETS[k].diss || DS0)}, days:clone(PRESETS[k].days)});
+let S = null;
+try { const raw = localStorage.getItem(KEY); if(raw) S = JSON.parse(raw); } catch(e) {}
+if(!S || !Array.isArray(S.days) || !S.days.length || !S.drive) S = fromPreset("three_weeks_latenight");
+if(!S.diss) S.diss = {...DS0};
+let cur = 13;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const expand = () => S.days.flatMap(d => Array(Math.max(1, d.repeat|0)).fill(d));
+const inEv = (d, h, type) => d.events.some(e => e.type === type && h >= e.start_h && h < e.start_h + e.duration_h);
+function drives(t, ex){
+  const i = Math.min(Math.floor(t/24), ex.length-1), d = ex[i], h = t - 24*i;
+  let b1 = d.light === "day" ? S.drive.g_light_per_h * l0(t - d.shift_h) : 0, b2 = 0;
+  d.events.forEach(e => { if(h >= e.start_h && h < e.start_h + e.duration_h){ if(e.type === "late_light") b1 += S.drive.a_late_light_per_h; else b2 += S.drive.a_meal_per_h; } });
+  return [b1, b2];
+}
+function errors(){
+  const out = [];
+  S.days.forEach((d, i) => d.events.forEach(e => {
+    if(!(e.start_h >= 0 && e.start_h < 24) || Math.abs(e.start_h*4 - Math.round(e.start_h*4)) > 1e-9) out.push(`第 ${i+1} 個積木：開始時間要在 00:00–23:45，以 15 分鐘為單位`);
+    if(e.start_h + e.duration_h > 24 + 1e-9) out.push(`第 ${i+1} 個積木：事件不能跨過午夜，請拆成兩天`);
+  }));
+  Object.entries({...S.drive, ...S.diss}).forEach(([k, v]) => { if(!(isFinite(v) && v >= 0)) out.push(`${k} 要是非負數`); });
+  if(!/^[A-Za-z0-9_-]+$/.test(S.file || "")) out.push("檔名只能用英文字母、數字、底線與連字號");
+  return out;
+}
+const hm = h => { const m = Math.round(h*60); return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m % 60).padStart(2,"0")}`; };
+const DURS = [0.25,0.5,0.75,1,1.5,2,3,4,6,8,12];
+function renderDays(){
+  let n = 1;
+  el("days").innerHTML = S.days.map((d, i) => {
+    const a = n, b = n + d.repeat - 1; n = b + 1;
+    const evs = d.events.map((e, j) => `<div class="ev"><span class="tag ${e.type === "meal" ? "meal" : "late"}">${e.type === "meal" ? "進食 → 肝臟" : "熬夜光 → SCN"}</span>
+      <label class="f">開始<input type="time" step="900" value="${hm(e.start_h)}" data-f="start" data-d="${i}" data-e="${j}"></label>
+      <label class="f">長度<select data-f="dur" data-d="${i}" data-e="${j}">${DURS.map(v => `<option value="${v}"${v === e.duration_h ? " selected" : ""}>${v} h</option>`).join("")}</select></label>
+      <button type="button" class="sm" data-act="delEv" data-d="${i}" data-e="${j}" aria-label="刪除這個事件">刪除</button></div>`).join("");
+    return `<div class="day${d.light === "dark" ? " dark" : ""}"><div class="day-h"><strong>${a === b ? `第 ${a} 天` : `第 ${a}–${b} 天`}</strong>
+      <span class="row" style="gap:4px"><button type="button" class="sm" data-act="up" data-d="${i}" aria-label="上移"${i ? "" : " disabled"}>↑</button><button type="button" class="sm" data-act="down" data-d="${i}" aria-label="下移"${i < S.days.length-1 ? "" : " disabled"}>↓</button><button type="button" class="sm" data-act="dup" data-d="${i}">複製</button><button type="button" class="sm" data-act="del" data-d="${i}"${S.days.length > 1 ? "" : " disabled"}>刪除</button></span></div>
+      <div class="row">
+       <label class="f">光照<select data-f="light" data-d="${i}"><option value="day"${d.light === "day" ? " selected" : ""}>日光</option><option value="dark"${d.light === "dark" ? " selected" : ""}>恆暗</option></select></label>
+       <label class="f">時區位移<select data-f="shift" data-d="${i}"${d.light === "dark" ? " disabled" : ""}>${Array.from({length:25}, (_, k) => k - 12).map(v => `<option value="${v}"${v === d.shift_h ? " selected" : ""}>${v > 0 ? "+" : ""}${v} h</option>`).join("")}</select></label>
+       <label class="f">重複天數<input type="number" min="1" max="60" value="${d.repeat}" data-f="repeat" data-d="${i}" style="width:5.5em"></label>
+      </div>${evs}
+      <div class="row" style="margin-top:10px"><button type="button" class="sm" data-act="addLate" data-d="${i}">＋ 熬夜光</button><button type="button" class="sm" data-act="addMeal" data-d="${i}">＋ 進食</button></div></div>`;
+  }).join("");
+  el("gL").value = S.drive.g_light_per_h; el("aL").value = S.drive.a_late_light_per_h; el("aF").value = S.drive.a_meal_per_h;
+  el("kap").value = S.diss.scn_restore_per_h; el("gam").value = S.diss.liver_relax_per_h;
+  el("sname").value = S.name; el("fname").value = S.file;
+  el("presets").innerHTML = Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="sm" data-act="preset" data-k="${k}" aria-pressed="${S.key === k && !S.dirty}">${p.name}</button>`).join("");
+  const p = PRESETS[S.key];
+  el("presetNote").textContent = p ? (S.dirty ? `從「${p.name}」修改而來。` : p.note) : "自訂排程。";
+}
+const dissOn = () => S.diss.scn_restore_per_h > 0 || S.diss.liver_relax_per_h > 0;
+const exportObj = () => ({format:"qc-clock-schedule", version:1, name:S.name, drive:{...S.drive},
+  days:S.days.map(d => ({light:d.light, shift_h:d.shift_h, repeat:d.repeat, events:d.events.map(e => ({type:e.type, start_h:e.start_h, duration_h:e.duration_h}))})),
+  ...(dissOn() ? {dissipation:{...S.diss}} : {})});
+let tlM = null;
+function drawTL(){
+  const s = el("tls"); if(!s) return; const Wd = s.clientWidth, Hd = s.clientHeight; if(!Wd) return;
+  const ex = expand(), T = 24*ex.length, narrow = Wd < 520;
+  const m = {l: narrow ? 52 : 118, r: 10, t: 24, b: 26}, iw = Wd - m.l - m.r, X = t => m.l + iw*t/T;
+  tlM = {m, iw, T};
+  const lanes = [["日光 → SCN","日光", (t, d) => d.light === "day" ? S.drive.g_light_per_h*l0(t - d.shift_h) : 0, "var(--sun)"],
+                 ["熬夜光 → SCN","熬夜", (t, d, h) => inEv(d, h, "late_light") ? S.drive.a_late_light_per_h : 0, "var(--accent)"],
+                 ["進食 → 肝臟","進食", (t, d, h) => inEv(d, h, "meal") ? S.drive.a_meal_per_h : 0, "var(--q1)"]];
+  const lh = (Hd - m.t - m.b)/lanes.length, stepT = Math.min(0.25, Math.max(0.05, T/(iw*2)));
+  let h = "";
+  ex.forEach((d, i) => { const a = 24*i;
+    h += `<rect x="${X(a)}" y="${m.t}" width="${X(a+7)-X(a)}" height="${Hd-m.t-m.b}" fill="var(--night)"/><rect x="${X(a+19)}" y="${m.t}" width="${X(a+24)-X(a+19)}" height="${Hd-m.t-m.b}" fill="var(--night)"/>`;
+    if(i) h += `<path d="M${X(a)} ${m.t-4} V${Hd-m.b}" stroke="var(--border)" stroke-width="1.2"/>`;
+  });
+  const every = Math.max(1, Math.ceil(ex.length / Math.max(1, Math.floor(iw/64))));
+  ex.forEach((d, i) => { if(i % every === 0) h += `<text x="${X(24*i+12)}" y="${m.t-9}" text-anchor="middle">第 ${i+1} 天${d.light === "day" && d.shift_h ? `（${d.shift_h > 0 ? "+" : ""}${d.shift_h}）` : d.light === "dark" ? "（暗）" : ""}</text>`; });
+  lanes.forEach(([lab, sh, f, col], k) => {
+    const y1 = m.t + (k+1)*lh - 4, ht = lh - 12;
+    let mx = 0; const pts = [];
+    for(let t = 0; t <= T + 1e-9; t += stepT){ const i = Math.min(Math.floor(t/24), ex.length-1); const v = f(t, ex[i], t - 24*i); mx = Math.max(mx, v); pts.push([t, v]); }
+    h += `<path d="M${m.l} ${y1} H${m.l+iw}" stroke="var(--border)"/><text x="${m.l-8}" y="${y1-ht/2}" text-anchor="end" dominant-baseline="central">${narrow ? sh : lab}</text>`;
+    if(mx > 0) h += `<polygon points="${m.l},${y1} ${pts.map(([t, v]) => `${X(t).toFixed(1)},${(y1 - ht*v/mx).toFixed(1)}`).join(" ")} ${m.l+iw},${y1}" fill="${col}" opacity=".85" stroke-linejoin="round"/>`;
+  });
+  h += `<path d="M${X(cur)} ${m.t-2} V${Hd-m.b}" stroke="var(--ink)" stroke-width="1.6"/>`;
+  for(let d = 0; d <= ex.length; d += every) h += `<text x="${X(24*d)}" y="${Hd-8}" text-anchor="${d === 0 ? "start" : d === ex.length ? "end" : "middle"}">${24*d} h</text>`;
+  s.innerHTML = h;
+}
+el("tls").addEventListener("click", e => {
+  if(!tlM) return; const r = el("tls").getBoundingClientRect(), t = (e.clientX - r.left - tlM.m.l)/tlM.iw*tlM.T;
+  if(t >= 0 && t <= tlM.T){ cur = Math.min(tlM.T - 0.25, Math.max(0, Math.round(t*4)/4)); renderNow(); }
+});
+function renderNow(){
+  const ex = expand(), T = 24*ex.length;
+  cur = Math.min(cur, T - 0.25);
+  el("cur").max = T - 0.25; el("cur").value = cur;
+  const dI = Math.floor(cur/24);
+  el("ocur").textContent = `t = ${cur.toFixed(2)} h（第 ${dI+1} 天 ${hm(cur - 24*dI)}）`;
+  const [b1, b2] = drives(cur + MODEL.dt/2, ex);
+  el("nowCirc").innerHTML = figure(fullStep(b1, b2, S.diss.scn_restore_per_h, S.diss.liver_relax_per_h), null, `t = ${cur} h 的一步電路`, "now");
+  el("nowNote").textContent = `這一步中點的驅動：b₁ = ${b1.toFixed(3)} h⁻¹（SCN），b₂ = ${b2.toFixed(3)} h⁻¹（肝臟）。R gate 括號裡是 (θ, φ)：θ 是轉動角，φ 是旋轉軸在 X–Y 平面的方向；沒有驅動時 φ = π/2，就畫成 R_Y。${dissOn() ? "虛線右邊是 Lindblad 通道。" : ""}此刻 φ₁ = ${Math.atan2(W1, b1).toFixed(3)}，φ₂ = ${Math.atan2(W2, b2).toFixed(3)}。`;
+  drawTL();
+}
+function renderOut(){
+  const ex = expand(), hrs = 24*ex.length, steps = Math.round(hrs/MODEL.dt);
+  const perStep = 6 + (S.diss.scn_restore_per_h > 0 ? 1 : 0) + (S.diss.liver_relax_per_h > 0 ? 5 : 0);
+  el("stats").innerHTML = [["天數", ex.length], ["總時數", `${hrs} h`], ["Trotter 步數", steps.toLocaleString()], ["每步 gate／通道", perStep], ["gate 數", (steps*perStep).toLocaleString()], ["ρ 快照", (Math.round(hrs/MODEL.out)+1).toLocaleString()], ["上硬體約需 ECR", (steps*4).toLocaleString()]]
+    .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join("");
+  el("errs").textContent = errors().join("；");
+  el("json").textContent = JSON.stringify(exportObj(), null, 2);
+  const f = S.file || "my_schedule";
+  el("cmd").textContent = `# 1. 把右邊的 JSON 存成 Experiment/schedules/${f}.json\ncd Experiment\n./.venv/bin/python -m qc_clock.sim.run_schedule --config configs/baseline.toml \\\n    --schedule schedules/${f}.json --output outputs/${f}_001\n./.venv/bin/python -m qc_clock.plots.plot --input outputs/${f}_001\n./.venv/bin/python -m qc_clock.analysis.analyze --input outputs/${f}_001\n# 圖：outputs/${f}_001/figures/schedule.png；每週期數字：outputs/${f}_001/analysis/cycles.csv`;
+}
+function renderAll(){ renderDays(); renderNow(); renderOut(); save(); }
+function touch(){ S.dirty = true; renderAll(); }
+async function copy(text, msgEl){
+  try { await navigator.clipboard.writeText(text); msgEl.textContent = "已複製"; }
+  catch(e){ msgEl.textContent = "瀏覽器不允許自動複製，請手動選取文字"; }
+  setTimeout(() => { msgEl.textContent = ""; }, 2500);
+}
+const edRoot = el("editor");
+edRoot.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if(!b) return;
+  const a = b.dataset.act, i = +b.dataset.d, j = +b.dataset.e;
+  if(a === "preset"){ S = fromPreset(b.dataset.k); renderAll(); return; }
+  if(a === "addDay"){ S.days.push(day({light:b.dataset.light})); return touch(); }
+  if(a === "up" && i > 0){ [S.days[i-1], S.days[i]] = [S.days[i], S.days[i-1]]; return touch(); }
+  if(a === "down" && i < S.days.length-1){ [S.days[i+1], S.days[i]] = [S.days[i], S.days[i+1]]; return touch(); }
+  if(a === "dup"){ S.days.splice(i+1, 0, clone(S.days[i])); return touch(); }
+  if(a === "del" && S.days.length > 1){ S.days.splice(i, 1); return touch(); }
+  if(a === "addLate"){ S.days[i].events.push({...LATE}); return touch(); }
+  if(a === "addMeal"){ S.days[i].events.push({...MEAL}); return touch(); }
+  if(a === "delEv"){ S.days[i].events.splice(j, 1); return touch(); }
+  if(a === "copyJson"){ if(errors().length){ el("copyMsg").textContent = "請先修正上面的錯誤"; return; } copy(el("json").textContent, el("copyMsg")); return; }
+  if(a === "copyCmd"){ copy(el("cmd").textContent, el("copyMsg")); return; }
+  if(a === "import"){
+    try {
+      const o = JSON.parse(el("imp").value);
+      if(o.format !== "qc-clock-schedule" || o.version !== 1 || !Array.isArray(o.days) || !o.days.length) throw new Error("不是 qc-clock-schedule 第 1 版格式");
+      const days = o.days.map(d => ({light: d.light === "dark" ? "dark" : "day", shift_h: Number(d.shift_h) || 0, repeat: Math.max(1, Math.min(60, (d.repeat|0) || 1)),
+        events: (d.events || []).filter(ev => ev.type === "meal" || ev.type === "late_light").map(ev => ({type:ev.type, start_h:Number(ev.start_h), duration_h:Number(ev.duration_h)}))}));
+      S = {key:null, dirty:false, name:String(o.name || "匯入的排程").slice(0, 60), file:"imported", drive:{...D0, ...(o.drive || {})}, diss:{...DS0, ...(o.dissipation || {})}, days};
+      el("impMsg").textContent = ""; renderAll();
+    } catch(err){ el("impMsg").textContent = "無法載入：" + err.message; }
+  }
+});
+edRoot.addEventListener("change", e => {
+  const t = e.target, i = +t.dataset.d, j = +t.dataset.e;
+  if(t.dataset.g){ S.drive[t.dataset.g] = parseFloat(t.value); return touch(); }
+  if(t.dataset.ds){ S.diss[t.dataset.ds] = parseFloat(t.value); return touch(); }
+  if(t.id === "sname"){ S.name = t.value; renderOut(); save(); return; }
+  if(t.id === "fname"){ S.file = t.value.trim(); renderOut(); save(); return; }
+  const f = t.dataset.f; if(!f) return;
+  if(f === "light") S.days[i].light = t.value;
+  if(f === "shift") S.days[i].shift_h = +t.value;
+  if(f === "repeat") S.days[i].repeat = Math.max(1, Math.min(60, parseInt(t.value) || 1));
+  if(f === "start"){ const [hh, mm] = (t.value || "00:00").split(":").map(Number); S.days[i].events[j].start_h = hh + mm/60; }
+  if(f === "dur") S.days[i].events[j].duration_h = +t.value;
+  touch();
+});
+el("cur").addEventListener("input", e => { cur = +e.target.value; renderNow(); });
+document.addEventListener("click", e => { const b = e.target.closest("button[data-tikz]"); if(b) copy(TIKZ[b.dataset.tikz], el("m" + b.dataset.tikz)); });
+const roTL = new ResizeObserver(drawTL); roTL.observe(el("tls"));
+renderAll();
+
+/* ============ Bloch-plane clock ============ */
+const TP = [MODEL.T1, MODEL.T2], WS = TP.map(p => 2*Math.PI/p), TMAX = 96, DT = 0.05;
+const st = {t:30, gp:0, gm:0, traj:null};
+const deriv = (r, w, gp, gm) => [w*r[2] - (gp + gm/2)*r[0], -(gp + gm/2)*r[1], -w*r[0] - gm*(r[2]-1)];
+function integrate(){
+  st.traj = WS.map(w => { let r = [0,0,1]; const out = [r];
+    for(let k = 0; k < Math.round(TMAX/DT); k++){
+      const a = deriv(r,w,st.gp,st.gm), b = deriv(r.map((v,i)=>v+DT/2*a[i]),w,st.gp,st.gm), c = deriv(r.map((v,i)=>v+DT/2*b[i]),w,st.gp,st.gm), d = deriv(r.map((v,i)=>v+DT*c[i]),w,st.gp,st.gm);
+      r = r.map((v,i)=>v+DT/6*(a[i]+2*b[i]+2*c[i]+d[i])); out.push(r); }
+    return out; });
+}
+function drawBloch(){
+  const s = el("sb"), Wd = s.clientWidth, Hd = s.clientHeight; if(!Wd) return;
+  const cx = Wd/2, cy = Hd/2, R = Math.min(Wd,Hd)/2 - 34, k = Math.round(st.t/DT), cols = ["var(--accent)","var(--q1)"];
+  let h = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+  <path d="M${cx-R-8} ${cy} H${cx+R+8} M${cx} ${cy-R-8} V${cy+R+8}" stroke="var(--border)"/>
+  <text x="${cx}" y="${cy-R-16}" text-anchor="middle">|0⟩  Z = +1</text><text x="${cx}" y="${cy+R+24}" text-anchor="middle">|1⟩  Z = −1</text><text x="${cx+R+4}" y="${cy-8}" text-anchor="end">X</text>`;
+  st.traj.forEach((tr, q) => {
+    const from = Math.max(0, k - Math.round(TP[q]/DT));
+    const pts = tr.slice(from, k+1).map(r => `${(cx+R*r[0]).toFixed(1)},${(cy-R*r[2]).toFixed(1)}`).join(" ");
+    const r = tr[k], px = cx+R*r[0], py = cy-R*r[2];
+    h += `<polyline points="${pts}" fill="none" stroke="${cols[q]}" stroke-width="2" opacity=".4" stroke-linejoin="round"/><path d="M${cx} ${cy} L${px} ${py}" stroke="${cols[q]}" stroke-width="3" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="6" fill="${cols[q]}"/>`;
+  });
+  h += `<text x="10" y="20" style="fill:var(--accent);font-weight:600">● SCN</text><text x="10" y="40" style="fill:var(--q1);font-weight:600">● 肝臟</text>`;
+  s.innerHTML = h;
+}
+function drawTrace(){
+  const s = el("st"), Wd = s.clientWidth, Hd = s.clientHeight; if(!Wd) return;
+  const m = {l:36, r:10, t:10, b:30}, iw = Wd-m.l-m.r, ih = Hd-m.t-m.b, X = t => m.l + iw*t/TMAX, Y = v => m.t + ih*(1-v)/2, step = Wd < 520 ? 24 : 12;
+  let h = "";
+  for(let d = 0; d < TMAX; d += 24) h += `<rect x="${X(d)}" y="${m.t}" width="${X(d+7)-X(d)}" height="${ih}" fill="var(--night)"/><rect x="${X(d+19)}" y="${m.t}" width="${X(d+24)-X(d+19)}" height="${ih}" fill="var(--night)"/>`;
+  [-1,0,1].forEach(v => h += `<path d="M${m.l} ${Y(v)} H${m.l+iw}" stroke="var(--border)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+  for(let t = 0; t <= TMAX; t += step) h += `<text x="${X(t)}" y="${Hd-10}" text-anchor="middle">${t} h</text>`;
+  const cols = ["var(--accent)","var(--q1)"], sk = Math.max(1, Math.round(TMAX/DT/Math.max(200, iw)));
+  st.traj.forEach((tr, q) => { h += `<polyline points="${tr.filter((_,i)=>i%sk===0).map((r,i)=>`${X(i*sk*DT).toFixed(1)},${Y(r[2]).toFixed(1)}`).join(" ")}" fill="none" stroke="${cols[q]}" stroke-width="2.2" stroke-linejoin="round"/>`; });
+  h += `<path d="M${X(st.t)} ${m.t} V${m.t+ih}" stroke="var(--ink)" stroke-width="1.5"/><text x="${m.l+6}" y="${m.t+14}">⟨Z⟩</text>`;
+  s.innerHTML = h;
+}
+function readout(){
+  const k = Math.round(st.t/DT), r = st.traj.map(tr => tr[k]), len = v => Math.hypot(v[0],v[1],v[2]);
+  el("ot").textContent = `${st.t.toFixed(1)} h`; el("ogp").textContent = `${st.gp.toFixed(3)} h⁻¹`; el("ogm").textContent = `${st.gm.toFixed(3)} h⁻¹`;
+  el("read").innerHTML = `<span><span class="q0">SCN</span> ⟨Z⟩ = ${r[0][2].toFixed(3)}，|r| = ${len(r[0]).toFixed(3)}</span><span><span class="q1c">肝臟</span> ⟨Z⟩ = ${r[1][2].toFixed(3)}，|r| = ${len(r[1]).toFixed(3)}</span><span>相位差 (ω₁−ω₂)t = ${((WS[0]-WS[1])*st.t*180/Math.PI).toFixed(1)}°</span>`;
+}
+const drawClock = () => { drawBloch(); drawTrace(); readout(); };
+const roClock = new ResizeObserver(drawClock); roClock.observe(el("sb")); roClock.observe(el("st"));
+el("t").addEventListener("input", e => { st.t = +e.target.value; drawClock(); });
+["gp","gm"].forEach(id => el(id).addEventListener("input", e => { st[id] = +e.target.value; integrate(); drawClock(); }));
+el("reset").addEventListener("click", () => { st.gp = st.gm = 0; el("gp").value = el("gm").value = 0; integrate(); drawClock(); });
+let timer = null;
+el("play").addEventListener("click", () => {
+  if(timer){ clearInterval(timer); timer = null; el("play").textContent = "播放"; return; }
+  el("play").textContent = "暫停";
+  timer = setInterval(() => { st.t = (st.t + 0.3) % TMAX; el("t").value = st.t; drawClock(); }, 40);
+});
+integrate(); drawClock();
+
+if(window.renderMathInElement) renderMathInElement(el("main"), {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false, ignoredClasses:["circ","ev","day"]});
+}
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@
 | `src/qc_clock/analysis/` | 分析：找峰值，算每個週期的週期、振幅、相位差 |
 | `src/qc_clock/plots/` | 畫圖：觀測量、排程、電路圖、多組比較圖 |
 | `tests/` | 自動測試（pytest） |
-| `docs/` | 模型建置說明（Typst） |
+| `docs/` | 模型建置說明（Typst）；`docs/guide/index.html` 是中文導讀網頁（用瀏覽器直接開），每個電路的意義、實驗設計、排程編輯器都在裡面 |
 | `outputs/` | 執行產物，不進 Git |
 | `setup.ps1`、`fix_editable_path.py` | Windows 安裝腳本，放在最上層因為它們用相對路徑找 `.venv` |
 

@@ -1,0 +1,38 @@
+{
+  "format": "qc-clock-schedule",
+  "version": 1,
+  "name": "對照：三週正常作息（日光＋三餐）",
+  "drive": {
+    "g_light_per_h": 0.1,
+    "a_late_light_per_h": 0.05,
+    "a_meal_per_h": 0.2
+  },
+  "days": [
+    {
+      "light": "day",
+      "shift_h": 0,
+      "repeat": 21,
+      "events": [
+        {
+          "type": "meal",
+          "start_h": 7,
+          "duration_h": 1
+        },
+        {
+          "type": "meal",
+          "start_h": 12,
+          "duration_h": 1
+        },
+        {
+          "type": "meal",
+          "start_h": 18,
+          "duration_h": 1
+        }
+      ]
+    }
+  ],
+  "dissipation": {
+    "scn_restore_per_h": 0.05,
+    "liver_relax_per_h": 0.05
+  }
+}

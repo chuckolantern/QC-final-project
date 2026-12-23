@@ -5,8 +5,8 @@ import numpy as np
 from qiskit import transpile
 from qiskit.quantum_info import DensityMatrix, Pauli, partial_trace
 from qiskit_aer import AerSimulator
-from .config import Config
-from .model import append_step, preparation
+from ..config import Config
+from ..physics.model import append_step, preparation
 
 
 @dataclass
@@ -50,9 +50,14 @@ def build_circuit(config: Config):
 
 def simulate(config: Config) -> Result:
     circuit, times, steps = build_circuit(config)
+    return run_density_circuit(circuit, times, steps, config.simulation.seed)
+
+
+def run_density_circuit(circuit, times: np.ndarray, steps: int, seed: int) -> Result:
+    """Run a circuit whose snapshots are labelled rho_0..rho_{n-1}; check and reduce them."""
     backend = AerSimulator(method="density_matrix", device="CPU", max_parallel_threads=1)
-    compiled = transpile(circuit, backend, optimization_level=0, seed_transpiler=config.simulation.seed)
-    job_result = backend.run(compiled, shots=1, seed_simulator=config.simulation.seed).result()
+    compiled = transpile(circuit, backend, optimization_level=0, seed_transpiler=seed)
+    job_result = backend.run(compiled, shots=1, seed_simulator=seed).result()
     if not job_result.success:
         raise RuntimeError(str(job_result.status))
     snapshots = job_result.data(0)

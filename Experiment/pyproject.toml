@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "qc-clock-model"
 version = "0.1.0"
-description = "Qiskit two-qubit circadian analogue: H0 baseline only"
+description = "Qiskit two-qubit circadian analogue: H0, drive schedules, Lindblad dissipation"
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "qiskit>=2.0,<3",
@@ -16,10 +16,10 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10"]
-plot = ["matplotlib>=3.8,<4"]
+plot = ["matplotlib>=3.8,<4", "pylatexenc>=2.10,<3"]
 
 [project.scripts]
-qc-clock = "qc_clock.cli:main"
+qc-clock = "qc_clock.sim.run_baseline:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/qc_clock"]

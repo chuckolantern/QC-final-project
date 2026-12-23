@@ -1,0 +1,18 @@
+{
+  "format": "qc-clock-schedule",
+  "version": 1,
+  "name": "恆暗 3 天",
+  "drive": {
+    "g_light_per_h": 0.1,
+    "a_late_light_per_h": 0.5,
+    "a_meal_per_h": 0.5
+  },
+  "days": [
+    {
+      "light": "dark",
+      "shift_h": 0,
+      "repeat": 3,
+      "events": []
+    }
+  ]
+}

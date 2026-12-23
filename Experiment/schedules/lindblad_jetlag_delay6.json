@@ -1,0 +1,28 @@
+{
+  "format": "qc-clock-schedule",
+  "version": 1,
+  "name": "Lindblad：時差延後 6 h",
+  "drive": {
+    "g_light_per_h": 0.1,
+    "a_late_light_per_h": 0.5,
+    "a_meal_per_h": 0.5
+  },
+  "days": [
+    {
+      "light": "day",
+      "shift_h": 0,
+      "repeat": 2,
+      "events": []
+    },
+    {
+      "light": "day",
+      "shift_h": 6,
+      "repeat": 5,
+      "events": []
+    }
+  ],
+  "dissipation": {
+    "scn_restore_per_h": 0.05,
+    "liver_relax_per_h": 0.05
+  }
+}
